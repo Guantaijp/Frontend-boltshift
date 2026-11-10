@@ -1,3 +1,18 @@
 branch_structure.json
 temp_auto_push.bat
 temp_interactive_push.bat
+
+node_modules/
+
+# Local env files (machine-specific: tunnels, keys)
+.env.local
+.env.*.local
+
+# SSH keys (never commit; these were removed from tracking)
+/main
+/main.pub
+/mana
+/mana.pub
+
+# TypeScript build info
+*.tsbuildinfo
