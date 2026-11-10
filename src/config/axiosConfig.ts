@@ -1,88 +1,32 @@
-import { apiEndpoint } from '../config/enviroment.ts';
-import axios from 'axios';
+import { createApiClient } from './apiClient.ts';
 import store from '../store/index.ts';
+import { clearSession, setSession, type CustomerSession } from '../store/slices/auth.slice.ts';
 
+/** Storefront API client: attaches the shopper's access token and refreshes it when it expires. */
+export const { client: axiosClient, refresh: refreshCustomerSession } = createApiClient<CustomerSession>({
+    refreshPath: 'auth/refresh',
+    getToken: () => store.getState().auth.jwt,
+    onRefreshed: (session) => store.dispatch(setSession(session)),
+    onSessionExpired: () => store.dispatch(clearSession()),
+});
 
-const axiosClient = axios.create();
-
-const authHeader = (config: any) => {
-
-    const state = store.getState();
-    const token = state.auth.jwt;
-
-
-    if (token) {
-        config.headers = {
-            ...config.headers,
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-            "Content-Type": "multipart/form-data",
-        };
-    }
-
-    console.log("Request Config Headers:", config.headers);
-
-    return config;
-};
-
-axiosClient.defaults.baseURL = apiEndpoint;
-axiosClient.interceptors.request.use(authHeader);
-
-axiosClient.interceptors.request.use(
-    (response) => {
-        // Edit response config
-        return response;
-    },
-    (error) => {
-        console.log(error);
-        return Promise.reject(error);
-    }
-);
 export async function getRequest(URL: string) {
-    try {
-        const response = await axiosClient.get(URL);
-        return response.data;
-    } catch (error) {
-        console.log(error);
-        throw error;
-    }
+    const response = await axiosClient.get(URL);
+    return response.data;
 }
-export async function postRequest(URL: string, payload: any) {
-    try {
-        const response = await axiosClient.post(URL, payload);
-        return response.data;
-    } catch (error) {
-        console.log(error);
-        throw error;
-    }
+export async function postRequest(URL: string, payload?: unknown) {
+    const response = await axiosClient.post(URL, payload);
+    return response.data;
 }
-export async function putRequest(URL: string, payload: any) {
-    try {
-        const response = await axiosClient.put(URL, payload);
-        return response.data;
-    } catch (error) {
-        console.log(error);
-        throw error;
-    }
+export async function putRequest(URL: string, payload: unknown) {
+    const response = await axiosClient.put(URL, payload);
+    return response.data;
 }
-
-
-
 export async function deleteRequest(URL: string) {
-    try {
-        const response = await axiosClient.delete(URL);
-        return response.data;
-    } catch (error) {
-        console.log(error);
-        throw error;
-    }
+    const response = await axiosClient.delete(URL);
+    return response.data;
 }
-export async function patchRequest(URL: string, payload: any) {
-    try {
-        const response = await axiosClient.patch(URL, payload);
-        return response.data;
-    } catch (error) {
-        console.log(error);
-        throw error;
-    }
+export async function patchRequest(URL: string, payload: unknown) {
+    const response = await axiosClient.patch(URL, payload);
+    return response.data;
 }

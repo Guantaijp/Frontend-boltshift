@@ -14,6 +14,8 @@ import headphone from '../../assets/Headphone.svg';
 import jewery from '../../assets/Ring.svg';
 import plus from '../../assets/2795_PlusSign_1024px_01_02 1.svg';
 import { Link } from 'react-router-dom';
+import { slugify } from '../../data/mock';
+import { shelfGrid, shelfTile } from './gridClasses';
 
 interface Category {
   id: number;
@@ -161,19 +163,19 @@ const CategoryCard: React.FC = () => {
   return (
 <>
 
-  <div className="px-4 gap-4 justify-center items-center grid 2xl:grid-cols-7 xl:grid-cols-7 lg:grid-cols-7 md:grid-cols-5 sm:grid-cols-4 sm:gap-3 xs:grid-cols-2 xs:gap-2 2xs:grid-cols-1  my-8">
+  <div className={shelfGrid}>
   
   {categories.map((category) => (
-   <Link to='/catalog'>
+   <Link key={category.id} to={category.name === 'All Categories' ? '/categories' : `/category/${slugify(category.name)}`}>
   <div
-      className="min-w-[135px] max-w-[160px] min-h-[48px] hover:bg-gradient-to-r from-[#F6CEEC] to-[#D939cd] p-0.5 hover:rounded-2xl border border-[#eaecf0] rounded-xl ">
+      className={`min-h-[48px] ${shelfTile}`}>
     <div
         key={category.id}
         style={{
           backgroundColor: category.style.backgroundColor,
 
         }}
-        className=" myComponent h-[128px] max-h-[128px] flex flex-col justify-center items-center  rounded-xl ">
+        className="myComponent h-[128px] max-h-[128px] flex flex-col justify-center items-center gap-2 rounded-xl px-2">
       <div className="flex justify-start items-start flex-grow-0 flex-shrink-0 relative gap-2">
         <img
           src={category.image}
@@ -182,7 +184,7 @@ const CategoryCard: React.FC = () => {
         />
       </div>
       <div className="flex justify-center items-start flex-grow-0 flex-shrink-0 relative">
-        <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-center text-black">
+        <p className="text-xs font-medium text-center text-black line-clamp-2">
           {category.name}
         </p>
       </div>

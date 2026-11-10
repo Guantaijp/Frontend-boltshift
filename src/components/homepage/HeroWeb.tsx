@@ -122,7 +122,7 @@ const HeroWeb: React.FC = () => {
                                         <div className="flex flex-col justify-center items-start self-stretch flex-grow-0 flex-shrink-0 gap-2">
                                             <div className="flex justify-start items-start self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden">
                                                 <div className="flex justify-start items-start self-stretch flex-grow-0 flex-shrink-0 relative">
-                                                    <h1 className="flex-grow w-64 font-semibold text-2xl text-left text-[#870064]">
+                                                    <h1 className="flex-grow w-64 font-semibold text-2xl text-left text-brand-700">
                                                         {truncateContent('Modern White Velvet 3-Seater Chanenel Tufted Upholstered Luxury Solid Wood', 10)}
                                                     </h1>
                                                 </div>
@@ -136,7 +136,7 @@ const HeroWeb: React.FC = () => {
                                     </div>
 
                                     <div
-                                        className="flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-5 py-3 rounded-lg bg-[#66004b] border border-[#66004b]"
+                                        className="flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-5 py-3 rounded-lg bg-brand-800 border border-brand-800"
                                         style={{ boxShadow: "0px 1px 2px 0 rgba(16,24,40,0.05)" }}
                                     >
                                         <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-white">
@@ -162,7 +162,7 @@ const HeroWeb: React.FC = () => {
                                     </div>
                                 </div>
                                 <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-4">
-                                    <div className="flex-grow-0 flex-shrink-0 w-2 h-2 relative overflow-hidden rounded bg-[#4d0039]" />
+                                    <div className="flex-grow-0 flex-shrink-0 w-2 h-2 relative overflow-hidden rounded bg-brand-900" />
                                     <div className="flex-grow-0 flex-shrink-0 w-2.5 h-2.5 relative overflow-hidden rounded-md bg-[#f2f4f7] mix-blend-multiply" />
                                     <div className="flex-grow-0 flex-shrink-0 w-2.5 h-2.5 relative overflow-hidden rounded-md bg-[#f2f4f7] mix-blend-multiply" />
                                 </div>

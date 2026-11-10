@@ -7,6 +7,7 @@ import "../../App.css"
 import {getProductAsyc} from '../../store/reducers/products.reducer.ts'
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from 'react-router-dom';
+import { currencySymbol } from '../../config/store';
 
 
 
@@ -17,8 +18,11 @@ const FeatureCard2: React.FC = () => {
   const products = useSelector((state:any) => state.products.products);
 
   const fetchData = async () => {
-    const response = await dispatch(getProductAsyc() as any);
-    console.log(response);
+    try {
+      await dispatch(getProductAsyc() as any);
+    } catch {
+      // Legacy products endpoint (pre-NestJS) — not available; the section shows nothing.
+    }
   }
   useEffect(() => {
     fetchData();
@@ -52,7 +56,7 @@ const FeatureCard2: React.FC = () => {
                 <div
                     className={`${
                         index === featureProductData.length - 1 ? 'w-[336px]' : 'w-[160px]'
-                    } hover:bg-gradient-to-r from-[#F6CEEC] to-[#D939cd] p-0.5 hover:rounded-2xl border border-[#eaecf0] rounded-xl`}
+                    } hover:bg-gradient-to-r from-brand-200 to-brand-500 p-0.5 hover:rounded-2xl border border-[#eaecf0] rounded-xl`}
                     key={index}
                 >
                   <div className={`flex flex-col justify-between items-center flex-grow-0 flex-shrink-0 h-72 relative overflow-hidden pb-3 rounded-xl bg-white ) ${
@@ -89,15 +93,15 @@ const FeatureCard2: React.FC = () => {
 
                         </div>
                         <div className="flex justify-center items-start flex-grow-0 flex-shrink-0 relative">
-                          <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#870064]">Kshs.</p>
-                          <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#870064]">
+                          <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-700">{currencySymbol()}</p>
+                          <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-brand-700">
                             {deal.attributes.price}
                           </p>
                         </div>
                       </div>
                       <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 gap-1">
-                        <div className="flex justify-start items-start flex-grow relative overflow-hidden rounded-lg bg-[#ffb8ec]">
-                          <div className="bg-[#870064] h-1 rounded-full" style={{ width: `${deal.attributes.leftItems}%` }}></div>
+                        <div className="flex justify-start items-start flex-grow relative overflow-hidden rounded-lg bg-brand-200">
+                          <div className="bg-brand-700 h-1 rounded-full" style={{ width: `${deal.attributes.leftItems}%` }}></div>
                         </div>
                         <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-1">
                           <div className="flex-grow-0 flex-shrink-0 w-4 h-4 relative overflow-hidden">
@@ -106,8 +110,8 @@ const FeatureCard2: React.FC = () => {
                                 className="w-4 h-4 absolute left-[-0.52px] top-[-0.52px] object-cover"
                             />
                           </div>
-                          <p className="flex-grow-0 flex-shrink-0 text-xs text-left text-[#870064]">{deal.attributes.leftItems}</p>
-                          <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#870064]"> Left</p>
+                          <p className="flex-grow-0 flex-shrink-0 text-xs text-left text-brand-700">{deal.attributes.leftItems}</p>
+                          <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-700"> Left</p>
                         </div>
                       </div>
                       <div
@@ -134,7 +138,7 @@ const FeatureCard2: React.FC = () => {
                             <rect width={32} height={32} rx={16} fill="#F9FAFB" />
                             <path
                                 d="M18.7409 10C21.0891 10 22.6668 12.235 22.6668 14.32C22.6668 18.5425 16.1187 22 16.0002 22C15.8816 22 9.3335 18.5425 9.3335 14.32C9.3335 12.235 10.9113 10 13.2594 10C14.6076 10 15.4891 10.6825 16.0002 11.2825C16.5113 10.6825 17.3928 10 18.7409 10Z"
-                                stroke="#66004B"
+                                stroke="#1E40AF"
                                 stroke-width="1.33333"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"

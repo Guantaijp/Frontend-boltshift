@@ -3,6 +3,7 @@ import lable from '../../assets/Label.svg';
 import iphone from '../../assets/iphone.svg';
 import SpecialTimer from './SpecialTimer';
 import check from '../../assets/_Tag checkbox.svg';
+import { currencySymbol, formatMoney } from '../../config/store';
 
 interface Special {
     id: number;
@@ -77,7 +78,7 @@ function SpecialMobile(){
                             <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 gap-[3px] px-2.5 py-1 rounded-md bg-white border border-[#d0d5dd]">
                                 <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-1.5">
                                     <p className="flex-grow-0 flex-shrink-0 text-sm font-medium text-center text-[#344054]">
-                                        From Kshs. 999
+                                        From {formatMoney(999)}
                                     </p>
                                 </div>
                             </div>
@@ -261,11 +262,11 @@ function SpecialMobile(){
                         </div>
                     </div>
                     <div className="flex justify-start items-start flex-grow-0 flex-shrink-0 relative gap-1">
-                        <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-black">Kshs.</p>
+                        <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-black">{currencySymbol()}</p>
                         <p className="flex-grow-0 flex-shrink-0 text-xl font-semibold text-center text-black">92,372</p>
                     </div>
                     <div
-                        className="flex w-64 justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-3 px-7 py-4 rounded-lg bg-[#66004b] border border-[#66004b]"
+                        className="flex w-64 justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-3 px-7 py-4 rounded-lg bg-brand-800 border border-brand-800"
                     >
                         <p className="flex-grow-0 flex-shrink-0 text-lg font-semibold text-left text-white">Buy Now</p>
                     </div>

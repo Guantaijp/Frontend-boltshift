@@ -1,9 +1,15 @@
 
+import { useCatalogFilters } from './filters'
+
 function SectionCrear() {
+  const { reset, activeCount } = useCatalogFilters()
   return (
     <div  >
-      <div
-        className="flex mt-5 justify-center items-center self-stretch hover:bg-[#FFF0FB] flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-[#fef3f2] border border-[#fecdca]"
+      <button
+        type="button"
+        onClick={reset}
+        disabled={activeCount === 0}
+        className="w-full disabled:opacity-50 disabled:cursor-not-allowed flex mt-5 justify-center items-center self-stretch hover:bg-[#fee4e2] flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-[#fef3f2] border border-[#fecdca]"
         style={{ boxShadow: "0px 1px 2px 0 rgba(16,24,40,0.05)" }}
       >
         <svg
@@ -24,9 +30,9 @@ function SectionCrear() {
           />
         </svg>
         <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-[#b42318]">
-          Clear All Filters
+          Clear All Filters{activeCount > 0 ? ` (${activeCount})` : ''}
         </p>
-      </div>
+      </button>
     </div>
   )
 }

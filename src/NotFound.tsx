@@ -1,4 +1,5 @@
 import notfound from '../src/assets/Screenshot_2023-08-05_at_02_05_40-transformed 1@2x.svg'
+import { Link } from 'react-router-dom'
 import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 
@@ -16,7 +17,7 @@ function NotFound() {
                   <p className="self-stretch flex-grow-0 flex-shrink-0 w-[592px] text-base font-semibold text-left text-[#f04438]">
                     404 Error
                   </p>
-                  <p className="self-stretch flex-grow-0 flex-shrink-0 w-[592px] text-5xl font-semibold text-left text-[#870064]">
+                  <p className="self-stretch flex-grow-0 flex-shrink-0 w-[592px] text-5xl font-semibold text-left text-brand-700">
                     Oops! Lost in the Aisles.
                   </p>
                 </div>
@@ -26,7 +27,7 @@ function NotFound() {
                 </p>
               </div>
               <div className="flex justify-start items-start self-stretch flex-grow-0 flex-shrink-0 gap-3">
-                <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-[#66004b] border border-[#66004b]">
+                <Link to="/catalog" className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-brand-800 border border-brand-800">
                   <svg
                     width={20}
                     height={20}
@@ -47,7 +48,7 @@ function NotFound() {
                   <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-white">
                     Browse Our Catalog
                   </p>
-                </div>
+                </Link>
               </div>
             </div>
             <div className="flex flex-col justify-center items-center flex-grow relative overflow-hidden bg-white">

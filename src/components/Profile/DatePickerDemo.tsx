@@ -1,36 +1,24 @@
+interface BirthdayInputProps {
+  id?: string;
+  /** YYYY-MM-DD, or '' when not set. */
+  value: string;
+  onChange: (value: string) => void;
+}
 
-function DatePickerDemo({handleBirthdayChange,birthday, setBirthday} :any ) {
+const today = () => new Date().toISOString().slice(0, 10);
 
-
+/** Date-of-birth input; can't pick a future date. */
+function DatePickerDemo({ id, value, onChange }: BirthdayInputProps) {
   return (
-    <div className="relative w-full">
-      <input
-        type='date'
-        onChange={ (e) => {
-            setBirthday(e.target.value);
-            handleBirthdayChange(e.target.value);}}
-        value={birthday}
-        datepicker-autohide
-        className="put border border-gray-300 text-gray-900 sm:text-sm rounded-lg focus:ring-none block w-full p-2.5 outline-none"
-        placeholder="Select date"
-        id="datepickerId"
-      />
-      <div className="flex absolute inset-y-0 right-0 items-center pr-3 pointer-events-none">
-        <svg
-          aria-hidden="true"
-          className="w-5 h-5 text-gray-500 dark:text-gray-400"
-          fill="currentColor"
-          viewBox="0 0 20 20"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            fillRule="evenodd"
-            d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
-            clipRule="evenodd"
-          ></path>
-        </svg>
-      </div>
-    </div>
+    <input
+      id={id}
+      type="date"
+      value={value}
+      min="1900-01-01"
+      max={today()}
+      onChange={(e) => onChange(e.target.value)}
+      className="put w-full h-[42px] border border-[#d0d5dd] rounded-md px-3 text-black outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+    />
   );
 }
 

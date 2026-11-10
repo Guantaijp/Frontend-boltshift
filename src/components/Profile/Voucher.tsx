@@ -1,306 +1,276 @@
-import icon1 from "../../assets/voucher/Voucher Icon.svg";
-import icon2 from "../../assets/voucher/Voucher Icon (1).svg";
-import icon3 from "../../assets/voucher/Voucher Icon (2).svg";
-import icon4 from "../../assets/voucher/Voucher Icon (3).svg";
-import icon5 from "../../assets/voucher/Voucher Icon (4).svg";
-import icon6 from "../../assets/voucher/Voucher Icon (5).svg";
-import icon7 from "../../assets/voucher/Voucher Icon (6).svg";
-import Navbar from '../Navbar.tsx'
-import gear from '../../assets/profile/Gear.svg'
-import AccountLayout from './AccountLayout.tsx'
-import Footer from '../Footer.tsx'
-import PopVoch from "./PopVoch.tsx";
-import {useEffect} from "react";
-interface Vouchers {
-  id: number,
-  image: string,
-  code: string,
-  discount: number,
-  minSpend: number,
-  expirationDate: string,
-  category: string,
+import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import * as Dialog from '@radix-ui/react-dialog';
+import { AccountShell } from '../common/Shells';
+import { EmptyState, ErrorState, Skeleton, btnPrimary, btnSecondary, cardCls } from '../common/ui';
+import { toast } from '../common/toast';
+import { deleteRequest, getRequest, postRequest } from '../../config/axiosConfig';
+import { apiErrorMessage } from '../../config/apiClient';
+import { formatMoney, getStore } from '../../config/store';
+import { pageTitle } from '../common/StoreBrand';
+import { selectCart } from '../../store/slices/shop.slice';
+
+type WalletStatus = 'available' | 'scheduled' | 'used' | 'expired' | 'used_up' | 'unavailable';
+
+/** One entry of GET /api/vouchers/mine. */
+interface MyVoucher {
+  id: number;
+  code: string;
+  type: 'percent' | 'fixed' | 'shipping';
+  value: number;
+  maxDiscount: number | null;
+  minSpend: number;
+  startsOn: string;
+  endsOn: string;
+  description: string;
+  scope: 'all' | 'categories' | 'new_customers' | 'customer';
+  categories: { id: number; name: string; slug: string; icon: string }[];
+  appliesTo: string;
+  /** 'sent' = issued to you by the store; 'saved' = you added it. */
+  source: 'sent' | 'saved';
+  removable: boolean;
+  status: WalletStatus;
+  message: string;
 }
 
-export default function Voucher({ profileData ,getProfileData}: any) {
+const statusLabel: Record<WalletStatus, string> = {
+  available: 'Available',
+  scheduled: 'Coming soon',
+  used: 'Used',
+  expired: 'Expired',
+  used_up: 'Fully redeemed',
+  unavailable: 'Unavailable',
+};
+const statusCls: Record<WalletStatus, string> = {
+  available: 'bg-[#ECFDF3] text-[#067647] border-[#ABEFC6]',
+  scheduled: 'bg-brand-50 text-brand-800 border-brand-200',
+  used: 'bg-[#F2F4F7] text-[#344054] border-[#EAECF0]',
+  expired: 'bg-[#FEF3F2] text-[#B42318] border-[#FECDCA]',
+  used_up: 'bg-[#F2F4F7] text-[#344054] border-[#EAECF0]',
+  unavailable: 'bg-[#F2F4F7] text-[#344054] border-[#EAECF0]',
+};
 
-  useEffect(() => {
-     getProfileData();
-  }, []);
+const prettyDate = (d: string) =>
+  new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-  const vouchers: Vouchers[] = [
-    {
-      id: 1,
-      image: icon1,
-      code: "CO-5452-9876",
-      discount: 30,
-      minSpend: 1500,
-      expirationDate: "16th Sep, 2023",
-      category: "Shirts",
-    },
-    {
-      id: 2,
-      image: icon2,
-      code: "CO-5452-9876",
-      discount: 30,
-      minSpend: 1500,
-      expirationDate: "16th Sep, 2023",
-      category: "Ladies shoes",
-    },
-    {
-      id: 3,
-      image: icon3,
-      code: "CO-5452-9877",
-      discount: 30,
-      minSpend: 1500,
-      expirationDate: "16th Sep, 2023",
-      category: "Denim Jackets",
-    },
-    {
-      id: 4,
-      image: icon4,
-      code: "CO-5452-9876",
-      discount: 30,
-      minSpend: 1500,
-      expirationDate: "16th Sep, 2023",
-      category: " Men Shirts",
-    },
-    {
-      id: 6,
-      image: icon5,
-      code: "CO-5452-9876",
-      discount: 30,
-      minSpend: 1500,
-      expirationDate: "16th Sep, 2023",
-      category: "Watches",
-    },
-    {
-      id: 7,
-      image: icon6,
-      code: "CO-5452-9876",
-      discount: 30,
-      minSpend: 1500,
-      expirationDate: "16th Sep, 2023",
-      category: "Ladies Inner wear",
-    },
-    {
-      id: 8,
-      image: icon7,
-      code: "CO-5452-9876",
-      discount: 30,
-      minSpend: 1500,
-      expirationDate: "16th Sep, 2023",
-      category: "shirts",
-    },
-  ];
+async function copy(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Left side of the ticket: the category's icon, or a glyph for the discount type. */
+function VoucherArt({ v }: { v: MyVoucher }) {
+  const icon = v.categories.length === 1 ? v.categories[0].icon : '';
+  if (icon) return <img src={icon} alt="" className="w-12 h-12 object-contain" />;
+  const glyph = v.type === 'percent' ? `${v.value}%` : v.type === 'fixed' ? 'KSh' : '🚚';
+  return (
+    <span className="flex items-center justify-center w-14 h-14 rounded-full bg-brand-50 text-brand-700 text-base font-bold" aria-hidden>
+      {glyph}
+    </span>
+  );
+}
+
+function VoucherCard({ v, onUse, onRemove }: { v: MyVoucher; onUse: (v: MyVoucher) => void; onRemove: (v: MyVoucher) => void }) {
+  const usable = v.status === 'available';
+  const share = async () => {
+    const text = `Use code ${v.code} on ${getStore().storeName}: ${v.description}${v.minSpend ? ` (min. spend ${formatMoney(v.minSpend)})` : ''}.`;
+    if (navigator.share) {
+      try { await navigator.share({ text }); return; } catch { /* cancelled: fall back to copying */ }
+    }
+    toast((await copy(text)) ? 'Voucher details copied' : 'Couldn’t copy. Select the code instead.');
+  };
+  const item = 'flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-[#0c111d] outline-none cursor-pointer data-[highlighted]:bg-brand-50 data-[highlighted]:text-brand-700';
 
   return (
-
-    <>
-      <Navbar />
-      <div className="mx-4">
-
-        <div className=" flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-3 p-4 ">
-          <svg
-            width={20}
-            height={20}
-            viewBox="0 0 20 20"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="flex-grow-0 flex-shrink-0 w-5 h-5 relative"
-            preserveAspectRatio="xMidYMid meet"
-          >
-            <path
-              d="M6.66667 14.1668H13.3333M9.18141 2.30345L3.52949 6.69939C3.15168 6.99324 2.96278 7.14017 2.82669 7.32417C2.70614 7.48716 2.61633 7.67077 2.56169 7.866C2.5 8.08639 2.5 8.3257 2.5 8.80433V14.8334C2.5 15.7669 2.5 16.2336 2.68166 16.5901C2.84144 16.9037 3.09641 17.1587 3.41002 17.3185C3.76654 17.5001 4.23325 17.5001 5.16667 17.5001H14.8333C15.7668 17.5001 16.2335 17.5001 16.59 17.3185C16.9036 17.1587 17.1586 16.9037 17.3183 16.5901C17.5 16.2336 17.5 15.7669 17.5 14.8334V8.80433C17.5 8.3257 17.5 8.08639 17.4383 7.866C17.3837 7.67077 17.2939 7.48716 17.1733 7.32417C17.0372 7.14017 16.8483 6.99324 16.4705 6.69939L10.8186 2.30345C10.5258 2.07574 10.3794 1.96189 10.2178 1.91812C10.0752 1.87951 9.92484 1.87951 9.78221 1.91812C9.62057 1.96189 9.47418 2.07574 9.18141 2.30345Z"
-              stroke="#475467"
-              stroke-width={2}
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-3">
-            <svg
-              width={16}
-              height={16}
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="flex-grow-0 flex-shrink-0 w-4 h-4 relative"
-              preserveAspectRatio="xMidYMid meet"
-            >
-              <path
-                d="M6 12L10 8L6 4"
-                stroke="#D0D5DD"
-                stroke-width="1.33333"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative">
-              <p className="flex-grow-0 flex-shrink-0 text-sm font-medium text-left text-[#475467]">
-                Account
-              </p>
-            </div>
-          </div>
-          <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-3">
-            <svg
-              width={16}
-              height={16}
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="flex-grow-0 flex-shrink-0 w-4 h-4 relative"
-              preserveAspectRatio="xMidYMid meet"
-            >
-              <path
-                d="M6 12L10 8L6 4"
-                stroke="#D0D5DD"
-                stroke-width="1.33333"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative pr-4">
-              <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-[#870064]">
-                Vouchers
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className=" flex justify-between items-center self-stretch flex-grow-0 flex-shrink-0 h-[72px] p-4 bg-white">
-          <div className="flex justify-start items-start flex-grow-0 flex-shrink-0 relative gap-1">
-            <img src={gear} />
-
-            <p className="flex-grow-0 flex-shrink-0 text-2xl font-semibold text-center text-black">
-              Account
-            </p>
-          </div>
-        </div>
-        <div className="flex">
-          <AccountLayout profileData={ profileData} />
-          <div className="mx-8 xs:mx-4 justify-center items-start flex-grow relative gap-12">
-
-          {/*<div className="mx-8 xs:mx-0 sm:mx-0">*/}
-            <div className="flex flex-col justify-start items-start flex-grow-0 flex-shrink-0 relative gap-8 py-4">
-              <div className="flex flex-col justify-start items-start self-stretch flex-grow-0 flex-shrink-0 gap-2">
-                <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 bg-white">
-                  <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-2">
-                    <svg
-                      width={24}
-                      height={24}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="flex-grow-0 flex-shrink-0 w-6 h-6 relative"
-                      preserveAspectRatio="xMidYMid meet"
-                    >
-                      <path
-                        d="M9 10.5L11 12.5L15.5 8M20 21V7.8C20 6.11984 20 5.27976 19.673 4.63803C19.3854 4.07354 18.9265 3.6146 18.362 3.32698C17.7202 3 16.8802 3 15.2 3H8.8C7.11984 3 6.27976 3 5.63803 3.32698C5.07354 3.6146 4.6146 4.07354 4.32698 4.63803C4 5.27976 4 6.11984 4 7.8V21L6.75 19L9.25 21L12 19L14.75 21L17.25 19L20 21Z"
-                        stroke="#870064"
-                        stroke-width={2}
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                    <p className="flex-grow-0 flex-shrink-0 text-lg font-semibold text-left text-black">
-                      Vouchers
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col w-full  justify-start items-start flex-grow relative gap-1.5 ">
-                <div className="flex w-full  mt-0.5">
-                  <div className="relative w-full  focus-ring ">
-
-                    <input
-                      // ref={inputRef}
-                      className="put  w-full border border-top-[#d0d5dd] rounded-md py-2 pl-3 pr-3 text-black outline-none "
-                      id="inputField"
-                      type="text"
-                      placeholder="Enter a voucher code"
-                    />
-                  </div>
-                  <button
-                    className="absolute mt-0.5 right-0.5 h-10 flex justify-center items-center  flex-shrink-0  overflow-hidden gap-2 px-3.5 py-2 rounded-tr-md rounded-br-md bg-[#870064] border border-[#870064]"
-                    style={{ boxShadow: "0px 1px 2px 0 rgba(16,24,40,0.05)" }}
-                  >
-                    <p className="flex-grow-0 flex-shrink-0 text-xs font-semibold text-left text-white">
-                      Add
-                    </p>
-                  </button>
-                </div>
-
-              </div>
-
-
-
-
-              <div className="grid grid-cols-2 xs:grid-cols-1 sm:grid-cols-1 md:grid-cols-3 xl:grid-cols-2 gap-3 sm:gap-4  my-4">
-
-                {vouchers.map((voucher) => (
-                  <div className="min-w-[330px] flex justify-start items-start flex-grow-0 flex-shrink-0  overflow-hidden rounded-xl border border-[#eaecf0] w-full">
-                    <div className="flex justify-between items-center self-stretch flex-grow-0 flex-shrink-0 w-28 relative py-8 bg-white border-t-0 border-r border-b-0 border-l-0 border-[#d0d5dd] border-dashed">
-                      <img
-                        src={voucher.image}
-                        className=" absolute items-center justify-center left-[-0.52px] top-[-0.52px] object-cover"
-                      />
-
-                    </div>
-                    <div className="flex justify-start items-start flex-grow relative gap-2 pl-4 pr-6 py-5 bg-white">
-                      <div className="flex flex-col justify-start items-start flex-grow gap-1">
-                        <div className="flex flex-col justify-start items-start self-stretch flex-grow-0 flex-shrink-0">
-                          <div className="flex justify-start items-start self-stretch flex-grow-0 flex-shrink-0 relative gap-1">
-
-                            <p className="flex-grow-0 flex-shrink-0 text-xs text-left text-[#0c111d]">{voucher.code}</p>
-                          </div>
-                          <div className="flex justify-start items-start self-stretch flex-grow-0 flex-shrink-0 relative gap-1">
-                            <div className="flex justify-start items-start flex-grow-0 flex-shrink-0 relative">
-                              <p className=" line-clamp-1 flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-[#0c111d]">
-                                {voucher.discount}
-                              </p>
-                              <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-[#0c111d]">
-                                %
-                              </p>
-                            </div>
-                            <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-[#0c111d]">
-                              off
-                            </p>
-                            <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-[#0c111d]">
-                              {voucher.category}
-                            </p>
-                          </div>
-                          <div className="flex justify-start items-start self-stretch flex-grow-0 flex-shrink-0 relative gap-1">
-                            <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#667085]">
-                              Minimum Spend
-                            </p>
-                            <div className="flex justify-start items-start flex-grow-0 flex-shrink-0 relative">
-                              <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#667085]">
-                                Kshs.
-                              </p>
-                              <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#667085]">
-                                {voucher.minSpend}
-                              </p>
-                            </div>
-
-                          </div>
-
-                          <div className="flex justify-start items-start self-stretch flex-grow-0 flex-shrink-0 relative gap-1">
-                            <p className="flex-grow-0 flex-shrink-0 text-xs text-left text-[#667085]">Exp Date:</p>
-                            <p className="flex-grow w-[173px] text-xs text-left text-[#667085]">{voucher.expirationDate}</p>
-                          </div>
-                        </div>
-                      </div>
-                      <PopVoch />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className={`flex overflow-hidden rounded-xl border border-[#eaecf0] bg-white ${usable ? '' : 'opacity-70'}`}>
+      <div className="flex items-center justify-center w-24 shrink-0 border-r border-dashed border-[#d0d5dd]">
+        <VoucherArt v={v} />
       </div>
-      <Footer />
-    </>
+      <div className="flex flex-1 min-w-0 items-start gap-2 pl-4 pr-3 py-4">
+        <div className="flex flex-col flex-1 min-w-0 gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={async () => toast((await copy(v.code)) ? `${v.code} copied` : 'Couldn’t copy the code')}
+              title="Copy code" className="font-mono text-xs font-semibold text-[#0c111d] hover:text-brand-700">
+              {v.code}
+            </button>
+            <span className={`px-2 py-0.5 rounded-full border text-[11px] font-medium ${statusCls[v.status]}`}>{statusLabel[v.status]}</span>
+            {v.source === 'sent' && <span className="px-2 py-0.5 rounded-full border border-[#FEDF89] bg-[#FFFAEB] text-[11px] font-medium text-[#B54708]">Just for you</span>}
+          </div>
+          <p className="text-base font-semibold text-[#0c111d] line-clamp-1" title={v.description}>
+            {v.description}{v.scope === 'categories' ? ` · ${v.appliesTo}` : ''}
+          </p>
+          <p className="text-xs font-medium text-[#667085]">
+            {v.minSpend > 0 ? `Minimum spend ${formatMoney(v.minSpend)}` : 'No minimum spend'}
+            {v.scope === 'new_customers' ? ' · First order only' : ''}
+          </p>
+          <p className="text-xs text-[#667085]">
+            {v.status === 'scheduled' ? `Valid ${prettyDate(v.startsOn)} – ${prettyDate(v.endsOn)}` : `${v.status === 'expired' ? 'Expired' : 'Expires'} ${prettyDate(v.endsOn)}`}
+          </p>
+          {!usable && v.status !== 'expired' && v.status !== 'scheduled' && <p className="text-xs text-[#B42318]">{v.message}</p>}
+          {usable && (
+            <button type="button" onClick={() => onUse(v)} className="self-start mt-1 text-sm font-semibold text-brand-700 hover:text-brand-800">
+              Use now →
+            </button>
+          )}
+        </div>
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger aria-label={`More options for ${v.code}`} className="p-1 rounded-md text-[#667085] hover:bg-[#F2F4F7] outline-none focus-visible:ring-4 focus-visible:ring-brand-100">
+            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
+              <circle cx={12} cy={5} r={1.5} fill="currentColor" /><circle cx={12} cy={12} r={1.5} fill="currentColor" /><circle cx={12} cy={19} r={1.5} fill="currentColor" />
+            </svg>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content align="end" sideOffset={4} className="z-50 w-48 p-1.5 rounded-xl bg-white border border-[#f2f4f7]" style={{ boxShadow: '0px 24px 48px -12px rgba(16,24,40,0.18)' }}>
+              <DropdownMenu.Item className={item} onSelect={async () => toast((await copy(v.code)) ? `${v.code} copied` : 'Couldn’t copy the code')}>Copy code</DropdownMenu.Item>
+              {usable && <DropdownMenu.Item className={item} onSelect={() => onUse(v)}>Use in cart</DropdownMenu.Item>}
+              <DropdownMenu.Item className={item} onSelect={share}>Share</DropdownMenu.Item>
+              {v.removable && (
+                <>
+                  <DropdownMenu.Separator className="my-1 h-px bg-[#F2F4F7]" />
+                  <DropdownMenu.Item className={`${item} text-[#D92D20] data-[highlighted]:bg-[#FEF3F2] data-[highlighted]:text-[#B42318]`} onSelect={() => onRemove(v)}>Remove</DropdownMenu.Item>
+                </>
+              )}
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+      </div>
+    </div>
+  );
+}
 
-  )
+/** /account/voucher — the shopper's vouchers: codes the store sent them plus codes they added. */
+export default function Voucher() {
+  const navigate = useNavigate();
+  const cart = useSelector(selectCart);
+  const [list, setList] = useState<MyVoucher[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<MyVoucher | null>(null);
+  const [busyRemove, setBusyRemove] = useState(false);
+
+  const load = useCallback(() => {
+    setLoadError(null);
+    getRequest('vouchers/mine')
+      .then((r: MyVoucher[]) => setList(r))
+      .catch((e) => setLoadError(apiErrorMessage(e, 'Couldn’t load your vouchers.')));
+  }, []);
+  useEffect(() => { document.title = pageTitle('Vouchers'); load(); }, [load]);
+
+  const add = async (e: FormEvent) => {
+    e.preventDefault();
+    const c = code.trim().toUpperCase();
+    if (!c) return setAddError('Enter a voucher code.');
+    setAdding(true);
+    setAddError(null);
+    try {
+      const v: MyVoucher = await postRequest('vouchers/mine', { code: c });
+      setCode('');
+      toast(`${v.code} added to your vouchers`);
+      load();
+    } catch (err) {
+      setAddError(apiErrorMessage(err, 'Couldn’t add this code.'));
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const use = async (v: MyVoucher) => {
+    if (!cart.length) {
+      const copied = await copy(v.code);
+      toast({ message: `Your cart is empty. ${copied ? `${v.code} is copied, a` : 'A'}dd items and apply it at checkout.`, actionLabel: 'Shop now', actionTo: '/categories' });
+      return;
+    }
+    navigate(`/shopping?voucher=${encodeURIComponent(v.code)}`);
+  };
+
+  const confirmRemove = async () => {
+    if (!removing) return;
+    setBusyRemove(true);
+    try {
+      await deleteRequest(`vouchers/mine/${removing.id}`);
+      setList((l) => l?.filter((x) => x.id !== removing.id) ?? l);
+      toast(`${removing.code} removed`);
+      setRemoving(null);
+    } catch (err) {
+      toast(apiErrorMessage(err, 'Couldn’t remove this voucher.'));
+    } finally {
+      setBusyRemove(false);
+    }
+  };
+
+  const available = list?.filter((v) => v.status === 'available' || v.status === 'scheduled') ?? [];
+  const past = list?.filter((v) => v.status !== 'available' && v.status !== 'scheduled') ?? [];
+  const grid = 'grid gap-3 grid-cols-[repeat(auto-fill,minmax(320px,1fr))]';
+
+  return (
+    <AccountShell page="Vouchers" title="Vouchers">
+      <form onSubmit={add} className="flex flex-col gap-1.5 mb-8" noValidate>
+        <div className="flex gap-2">
+          <input
+            value={code}
+            onChange={(e) => { setCode(e.target.value.toUpperCase()); setAddError(null); }}
+            placeholder="Enter a voucher code"
+            aria-label="Voucher code"
+            aria-invalid={!!addError}
+            maxLength={40}
+            autoComplete="off"
+            className={`flex-1 min-w-0 rounded-lg border bg-white px-3 py-2.5 font-mono text-sm uppercase text-[#101828] placeholder:font-sans placeholder:normal-case placeholder:text-[#667085] focus:outline-none focus:ring-4 focus:ring-brand-100 ${addError ? 'border-[#FDA29B]' : 'border-[#d0d5dd]'}`}
+          />
+          <button type="submit" disabled={adding} className={`${btnPrimary} shrink-0 disabled:opacity-60`}>{adding ? 'Adding…' : 'Add'}</button>
+        </div>
+        {addError
+          ? <p role="alert" className="text-xs text-[#D92D20]">{addError}</p>
+          : <p className="text-xs text-[#667085]">Save a code here to keep it handy. You can also enter codes directly in your cart.</p>}
+      </form>
+
+      {loadError ? (
+        <ErrorState message={loadError} onRetry={load} />
+      ) : list === null ? (
+        <div className={grid} aria-busy="true">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-32 rounded-xl" />)}</div>
+      ) : list.length === 0 ? (
+        <EmptyState title="No vouchers yet" message="Codes we send you, and codes you add above, will appear here." actionLabel="Start shopping" actionTo="/categories" />
+      ) : (
+        <div className="flex flex-col gap-8">
+          {available.length > 0 && (
+            <section aria-label="Available vouchers">
+              <h2 className="mb-3 text-sm font-semibold text-[#344054]">Available ({available.length})</h2>
+              <div className={grid}>{available.map((v) => <VoucherCard key={v.id} v={v} onUse={use} onRemove={setRemoving} />)}</div>
+            </section>
+          )}
+          {past.length > 0 && (
+            <section aria-label="Used and expired vouchers">
+              <h2 className="mb-3 text-sm font-semibold text-[#344054]">Used & expired ({past.length})</h2>
+              <div className={grid}>{past.map((v) => <VoucherCard key={v.id} v={v} onUse={use} onRemove={setRemoving} />)}</div>
+            </section>
+          )}
+        </div>
+      )}
+
+      <Dialog.Root open={!!removing} onOpenChange={(o) => !o && !busyRemove && setRemoving(null)}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-[#0c111d]/40" />
+          <Dialog.Content className={`${cardCls} fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] max-w-[400px] p-6 flex flex-col gap-4 shadow-xl`}>
+            <Dialog.Title className="text-lg font-semibold text-[#101828]">Remove {removing?.code}?</Dialog.Title>
+            <Dialog.Description className="text-sm text-[#475467]">
+              It will be removed from your vouchers. You can add it again later if it’s still valid.
+            </Dialog.Description>
+            <div className="flex justify-end gap-2">
+              <Dialog.Close className={btnSecondary} disabled={busyRemove}>Cancel</Dialog.Close>
+              <button type="button" onClick={confirmRemove} disabled={busyRemove} className="px-4 py-2.5 rounded-lg bg-[#D92D20] hover:bg-[#B42318] text-white text-sm font-semibold disabled:opacity-60">
+                {busyRemove ? 'Removing…' : 'Remove'}
+              </button>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </AccountShell>
+  );
 }

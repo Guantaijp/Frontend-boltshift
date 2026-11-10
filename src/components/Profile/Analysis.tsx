@@ -5,7 +5,7 @@ function Analysis() {
 
       <div>
         <div className="flex justify-between">
-      {/*<div className="grid grid-cols-5 xs:grid-cols-2 w-full gap-5 justify-between items-center relative px-10 py-6 rounded-xl bg-white border-2 border-[#FFEAF6] my-3">*/}
+      {/*<div className="grid grid-cols-5 xs:grid-cols-2 w-full gap-5 justify-between items-center relative px-10 py-6 rounded-xl bg-white border-2 border-brand-50 my-3">*/}
 
         <div className="flex justify-start items-center gap-4">
           <div className="flex justify-start items-start gap-2.5 p-4 rounded-[512px] border-4 border-[#b2ddff]">
@@ -51,7 +51,7 @@ function Analysis() {
         </div>
 
         <div className="flex justify-start items-center gap-4">
-          <div className="flex justify-start items-start  gap-2.5 p-4 rounded-[512px] border-4 border-[#ffb8ec]">
+          <div className="flex justify-start items-start  gap-2.5 p-4 rounded-[512px] border-4 border-brand-200">
             <svg
               width={16}
               height={16}
@@ -65,7 +65,7 @@ function Analysis() {
                 fill-rule="evenodd"
                 clip-rule="evenodd"
                 d="M10.1609 0.666748H5.83913C5.30249 0.66674 4.85958 0.666733 4.49878 0.696211C4.12405 0.726828 3.77958 0.792538 3.45603 0.957398C2.95426 1.21306 2.54631 1.62101 2.29065 2.12277C2.12579 2.44633 2.06008 2.7908 2.02946 3.16553C1.99999 3.52633 1.99999 3.96923 2 4.50587V11.4943C1.99999 12.0309 1.99999 12.4738 2.02946 12.8346C2.06008 13.2094 2.12579 13.5538 2.29065 13.8774C2.54631 14.3792 2.95426 14.7871 3.45603 15.0428C3.77958 15.2076 4.12405 15.2733 4.49878 15.304C4.85958 15.3334 5.30248 15.3334 5.83912 15.3334H10.1609C10.6975 15.3334 11.1404 15.3334 11.5012 15.304C11.8759 15.2733 12.2204 15.2076 12.544 15.0428C13.0457 14.7871 13.4537 14.3792 13.7094 13.8774C13.8742 13.5538 13.9399 13.2094 13.9705 12.8346C14 12.4738 14 12.0309 14 11.4943V4.50587C14 3.96923 14 3.52632 13.9705 3.16553C13.9399 2.7908 13.8742 2.44633 13.7094 2.12277C13.4537 1.62101 13.0457 1.21306 12.544 0.957398C12.2204 0.792538 11.8759 0.726828 11.5012 0.696211C11.1404 0.666733 10.6975 0.66674 10.1609 0.666748ZM5.33333 4.00008C4.96514 4.00008 4.66667 4.29856 4.66667 4.66675C4.66667 5.03494 4.96514 5.33342 5.33333 5.33342H10.6667C11.0349 5.33342 11.3333 5.03494 11.3333 4.66675C11.3333 4.29856 11.0349 4.00008 10.6667 4.00008H5.33333ZM4.66667 7.33342C4.66667 6.96522 4.96514 6.66675 5.33333 6.66675H9.33333C9.70152 6.66675 10 6.96522 10 7.33342C10 7.7016 9.70152 8.00008 9.33333 8.00008H5.33333C4.96514 8.00008 4.66667 7.7016 4.66667 7.33342ZM4.66667 10.0001C4.66667 9.63189 4.96514 9.33342 5.33333 9.33342H6.66667C7.03486 9.33342 7.33333 9.63189 7.33333 10.0001C7.33333 10.3683 7.03486 10.6667 6.66667 10.6667H5.33333C4.96514 10.6667 4.66667 10.3683 4.66667 10.0001Z"
-                fill="#870064"
+                fill="#1D4ED8"
               />
             </svg>
           </div>
@@ -86,7 +86,7 @@ function Analysis() {
               </div>
             </div>
             <div className="flex justify-start items-start flex-grow-0 flex-shrink-0 relative gap-2.5">
-              <p className="flex-grow-0 flex-shrink-0 text-xs font-semibold text-left text-[#870064]">
+              <p className="flex-grow-0 flex-shrink-0 text-xs font-semibold text-left text-brand-700">
                 $ 1,205.75
               </p>
             </div>

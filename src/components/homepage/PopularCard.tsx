@@ -104,7 +104,7 @@ const PopularCard: React.FC = () => {
     </div>
   </div>
 
-  <p className="px-2.5 line-clamp-5 flex-grow  text-xs text-left text-[#4d0039]" style={{ lineHeight: '1.3', maxHeight: '7.3em', overflow: 'hidden' }}>
+  <p className="px-2.5 line-clamp-5 flex-grow  text-xs text-left text-brand-900" style={{ lineHeight: '1.3', maxHeight: '7.3em', overflow: 'hidden' }}>
   {popular.content}
   </p>
 

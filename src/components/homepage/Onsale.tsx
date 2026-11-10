@@ -9,6 +9,7 @@ import glasses from '../../assets/brandglasses.svg'
 import { useState } from 'react';
 import chair2 from '../../assets/featurechair.svg'
 import desk from '../../assets/featuredesk.svg'
+import { currencySymbol } from '../../config/store';
 
 interface Brand {
     id: number;
@@ -92,7 +93,7 @@ const Onsale: React.FC = () => {
       <>
           <div className="xs:mx-2 grid grid-cols-2 xs:grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4  gap-2 sm:gap-2  my-8">
               {brands.map((deal) => (
-                  <div className="myComponent hover:bg-gradient-to-r from-[#F6CEEC] to-[#D939cd] p-0.5 hover:rounded-2xl border border-[#eaecf0] rounded-xl">
+                  <div className="myComponent hover:bg-gradient-to-r from-brand-200 to-brand-500 p-0.5 hover:rounded-2xl border border-[#eaecf0] rounded-xl">
                       <div className="flex w-full  flex-grow-0 flex-shrink-0  h-32 relative overflow-hidden  rounded-xl bg-white ">
                           <div className="flex-grow-0 flex-shrink-0 w-1/2 h-32 relative overflow-hidden ">
                               <img src={deal.image} alt="Product" className=" h-32 absolute left-[-1px] top-[-1px] object-cover"/>
@@ -123,8 +124,8 @@ const Onsale: React.FC = () => {
 
                                   </div>
                                   <div className="flex justify-center items-start flex-grow-0 flex-shrink-0 relative">
-                                      <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#870064]">Kshs.</p>
-                                      <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#870064]">
+                                      <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-700">{currencySymbol()}</p>
+                                      <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-brand-700">
                                           {deal.price.toLocaleString()}
                                       </p>
                                   </div>

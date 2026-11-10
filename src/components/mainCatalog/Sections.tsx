@@ -3,14 +3,12 @@ import * as Accordion from '@radix-ui/react-accordion';
 import minus from '../../assets/minus-square.svg';
 import SectionItems from './SectionItems';
 import BrandSection from './BrandSection';
-import SectionShipping from './SectionShiping';
 import Instock from './Instock';
 import SectionCrear from './SectionCrear';
 import PopularTag from './PopularTag';
 import SectionPrice from './SectionPrice';
 import SectionSort from './SectionSort';
 import bag from '../../assets/Shopping bags.svg';
-import SectionRating from './SectionRating.tsx'
 
 
 interface AccordionItemProps extends React.ComponentProps<typeof Accordion.Item> {
@@ -36,9 +34,9 @@ interface AccordionTriggerProps extends React.ComponentProps<typeof Accordion.Tr
 
 const AccordionTrigger = React.forwardRef<HTMLButtonElement, AccordionTriggerProps>(
     ({ children, ...props }, forwardedRef) => (
-        <Accordion.Header className=" flex text-xl outline-none font-semibold text-left text-[#0c111d] focus:bg-[#FFF0FB]  hover:bg-[#FFF0FB] rounded-md hover:text-[#870064] focus:text-[#870064]">
+        <Accordion.Header className=" flex text-xl outline-none font-semibold text-left text-[#0c111d] focus:bg-brand-50  hover:bg-brand-50 rounded-md hover:text-brand-700 focus:text-brand-700">
             <Accordion.Trigger className=
-                'group flex h-[55px] flex-1  items-center justify-between  px-2 text-xl outline-none font-semibold text-left text-[#0c111d] focus:bg-[#FFF0FB]  hover:bg-[#FFF0FB] rounded-md hover:text-[#870064] focus:text-[#870064] '
+                'group flex h-[55px] flex-1  items-center justify-between  px-2 text-xl outline-none font-semibold text-left text-[#0c111d] focus:bg-brand-50  hover:bg-brand-50 rounded-md hover:text-brand-700 focus:text-brand-700 '
                 {...props}
                 ref={forwardedRef}
             >
@@ -75,7 +73,7 @@ function Sections() {
 
                 <SectionSort />
             <Accordion.Root
-                className="items-center relative data-[highlighted]:bg-[#FFF0FB] data-[highlighted]:text-[#870064] text-[#0C111D]"
+                className="items-center relative data-[highlighted]:bg-brand-50 data-[highlighted]:text-brand-700 text-[#0C111D]"
                 type="multiple"
                 // defaultValue={[
                 //     'item-1',
@@ -109,19 +107,6 @@ function Sections() {
                         <SectionPrice />
                     </AccordionContent>
                 </AccordionItem>
-                <AccordionItem value="item-4">
-                    <AccordionTrigger>Rating</AccordionTrigger>
-                    <AccordionContent>
-                        <SectionRating />
-                    </AccordionContent>
-                </AccordionItem>
-                <AccordionItem value="item-5">
-                    <AccordionTrigger>Shipping</AccordionTrigger>
-                    <AccordionContent>
-                        <SectionShipping />
-                    </AccordionContent>
-                </AccordionItem>
-
                 <AccordionItem value="item-6">
                     <AccordionTrigger>Popular Tags</AccordionTrigger>
                     <AccordionContent>

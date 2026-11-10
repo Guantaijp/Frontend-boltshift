@@ -97,7 +97,7 @@ export function DataTablePagination<TData>({ table }: DataTablePaginationProps<T
                     <div
                         style={{ boxShadow: '0px 1px 2px 0 rgba(16,24,40,0.05)' }}
                         onClick={handleDownload}
-                        className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-3.5 py-2 rounded-lg bg-[#fff0fb] border-0 border-[#ffb8ec]"
+                        className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-3.5 py-2 rounded-lg bg-brand-50 border-0 border-brand-200"
                     >
                         <svg
                             width="20"
@@ -110,13 +110,13 @@ export function DataTablePagination<TData>({ table }: DataTablePaginationProps<T
                         >
                             <path
                                 d="M17.5 12.5V13.5C17.5 14.9001 17.5 15.6002 17.2275 16.135C16.9878 16.6054 16.6054 16.9878 16.135 17.2275C15.6002 17.5 14.9001 17.5 13.5 17.5H6.5C5.09987 17.5 4.3998 17.5 3.86502 17.2275C3.39462 16.9878 3.01217 16.6054 2.77248 16.135C2.5 15.6002 2.5 14.9001 2.5 13.5V12.5M14.1667 8.33333L10 12.5M10 12.5L5.83333 8.33333M10 12.5V2.5"
-                                stroke="#4D0039"
+                                stroke="#1E3A8A"
                                 strokeWidth="1.66667"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                             />
                         </svg>
-                        <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-[#4d0039]">
+                        <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-brand-900">
                             Download
                         </p>
                     </div>

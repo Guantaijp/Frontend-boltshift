@@ -118,16 +118,16 @@
 <stop offset="0.833898" stop-color="#B91D43"/>
 </radialGradient>
 <radialGradient id="paint3_radial_4047_59095" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(15.468 14.9455) rotate(90) scale(18.6875)">
-<stop offset="0.671096" stop-color="#FF7AF2" stop-opacity="0"/>
-<stop offset="0.933555" stop-color="#FFBCE6"/>
+<stop offset="0.671096" stop-color="#60A5FA" stop-opacity="0"/>
+<stop offset="0.933555" stop-color="#BFDBFE"/>
 </radialGradient>
 <linearGradient id="paint4_linear_4047_59095" x1="17.5305" y1="17.133" x2="25.093" y2="26.133" gradientUnits="userSpaceOnUse">
-<stop offset="0.694491" stop-color="#FF7AF2" stop-opacity="0"/>
-<stop offset="0.933555" stop-color="#FFBCE6"/>
+<stop offset="0.694491" stop-color="#60A5FA" stop-opacity="0"/>
+<stop offset="0.933555" stop-color="#BFDBFE"/>
 </linearGradient>
 <linearGradient id="paint5_linear_4047_59095" x1="16.593" y1="17.508" x2="7.71799" y2="27.508" gradientUnits="userSpaceOnUse">
-<stop offset="0.694491" stop-color="#FF7AF2" stop-opacity="0"/>
-<stop offset="0.933555" stop-color="#FFBCE6"/>
+<stop offset="0.694491" stop-color="#60A5FA" stop-opacity="0"/>
+<stop offset="0.933555" stop-color="#BFDBFE"/>
 </linearGradient>
 <linearGradient id="paint6_linear_4047_59095" x1="7.78052" y1="23.789" x2="8.74999" y2="21.4935" gradientUnits="userSpaceOnUse">
 <stop offset="0.151052" stop-color="#B91D43" stop-opacity="0"/>
@@ -300,8 +300,8 @@
 <stop offset="1" stop-color="#CC872E" stop-opacity="0"/>
 </linearGradient>
 <linearGradient id="paint47_linear_4047_59095" x1="9.1241" y1="15.7891" x2="9.1241" y2="21.8984" gradientUnits="userSpaceOnUse">
-<stop offset="0.671096" stop-color="#FF7AF2" stop-opacity="0"/>
-<stop offset="0.933555" stop-color="#FFBCE6"/>
+<stop offset="0.671096" stop-color="#60A5FA" stop-opacity="0"/>
+<stop offset="0.933555" stop-color="#BFDBFE"/>
 </linearGradient>
 <linearGradient id="paint48_linear_4047_59095" x1="6.15535" y1="16.775" x2="8.09285" y2="16.6641" gradientUnits="userSpaceOnUse">
 <stop offset="0.510417" stop-color="#FF9B16"/>

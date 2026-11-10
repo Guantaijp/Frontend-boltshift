@@ -1,0 +1,440 @@
+/*
+ * Storefront theme layer (Admin → Content → Theme). Written for the colours the
+ * storefront uses; scoped so the admin is never affected:
+ *   .store-themed  — the theme's font
+ *   .store-dark    — dark mode: light neutrals swapped for dark ones, brand text lightened
+ *   .store-r-sharp / .store-r-round — corner style
+ * Elements that must stay light on a coloured background (white buttons on banners) carry .theme-keep.
+ */
+
+.store-themed,
+.store-themed body,
+.store-themed .font-inter {
+  font-family: var(--store-font);
+}
+
+/* ---------- Dark mode ---------- */
+
+html.store-dark,
+html.store-dark body,
+.store-dark.theme-preview {
+  background-color: #0C111D;
+  color: #F5F5F6;
+}
+.store-dark input,
+.store-dark select,
+.store-dark textarea {
+  background-color: #161B26;
+  color: #F5F5F6;
+}
+.store-dark img {
+  /* Slightly calmer photos on dark backgrounds. */
+  filter: brightness(0.95);
+}
+
+.store-dark .bg-white:not(.theme-keep),
+.store-dark .hover\:bg-white:not(.theme-keep):hover,
+.store-dark .bg-\[\#fcfcfd\],
+.store-dark .bg-\[\#FCFCFD\] {
+  background-color: #161B26;
+}
+
+.store-dark .bg-\[\#f9fafb\],
+.store-dark .bg-\[\#F9FAFB\],
+.store-dark .bg-gray-50 {
+  background-color: #1F242F;
+}
+
+.store-dark .hover\:bg-\[\#f9fafb\]:hover,
+.store-dark .hover\:bg-\[\#F9FAFB\]:hover {
+  background-color: #1F242F;
+}
+
+.store-dark .bg-\[\#f2f4f7\],
+.store-dark .bg-\[\#F2F4F7\] {
+  background-color: #252B37;
+}
+
+.store-dark .hover\:bg-\[\#f2f4f7\]:hover,
+.store-dark .hover\:bg-\[\#F2F4F7\]:hover {
+  background-color: #252B37;
+}
+
+.store-dark .bg-\[\#eaecf0\],
+.store-dark .bg-\[\#EAECF0\],
+.store-dark .bg-\[\#d0d5dd\],
+.store-dark .bg-\[\#D0D5DD\] {
+  background-color: #333741;
+}
+
+.store-dark .bg-\[\#fef3f2\],
+.store-dark .bg-\[\#FEF3F2\],
+.store-dark .bg-\[\#fee4e2\],
+.store-dark .bg-\[\#FEE4E2\] {
+  background-color: rgb(240 68 56 / 0.14);
+}
+
+.store-dark .hover\:bg-\[\#fef3f2\]:hover,
+.store-dark .hover\:bg-\[\#FEF3F2\]:hover {
+  background-color: rgb(240 68 56 / 0.2);
+}
+
+.store-dark .bg-\[\#ecfdf3\],
+.store-dark .bg-\[\#ECFDF3\] {
+  background-color: rgb(23 178 106 / 0.14);
+}
+
+.store-dark .bg-\[\#fffaeb\],
+.store-dark .bg-\[\#FFFAEB\],
+.store-dark .bg-\[\#fef6ee\],
+.store-dark .bg-\[\#FEF6EE\] {
+  background-color: rgb(247 144 9 / 0.14);
+}
+
+.store-dark .text-black:not(.theme-keep) {
+  color: #F5F5F6;
+}
+
+.store-dark .text-\[\#101828\],
+.store-dark .text-\[\#0c111d\],
+.store-dark .text-\[\#0C111D\] {
+  color: #F5F5F6;
+}
+
+.store-dark .text-\[\#344054\] {
+  color: #CECFD2;
+}
+
+.store-dark .hover\:text-\[\#344054\]:hover {
+  color: #F5F5F6;
+}
+
+.store-dark .text-\[\#475467\] {
+  color: #A4A7AE;
+}
+
+.store-dark .hover\:text-\[\#475467\]:hover {
+  color: #CECFD2;
+}
+
+.store-dark .text-\[\#667085\] {
+  color: #94969C;
+}
+
+.store-dark .text-\[\#98a2b3\],
+.store-dark .text-\[\#98A2B3\] {
+  color: #6C707A;
+}
+
+.store-dark .placeholder\:text-\[\#667085\]::placeholder,
+.store-dark .placeholder\:text-\[\#98a2b3\]::placeholder,
+.store-dark .placeholder\:text-\[\#98A2B3\]::placeholder {
+  color: #6C707A;
+}
+
+.store-dark .text-\[\#b42318\],
+.store-dark .text-\[\#B42318\],
+.store-dark .text-\[\#d92d20\],
+.store-dark .text-\[\#D92D20\],
+.store-dark .text-\[\#f04438\],
+.store-dark .text-\[\#F04438\] {
+  color: #F97066;
+}
+
+.store-dark .text-\[\#067647\] {
+  color: #47CD89;
+}
+
+.store-dark .text-\[\#b54708\],
+.store-dark .text-\[\#B54708\],
+.store-dark .text-\[\#b93815\],
+.store-dark .text-\[\#B93815\] {
+  color: #FDB022;
+}
+
+.store-dark .border-\[\#eaecf0\],
+.store-dark .border-\[\#EAECF0\],
+.store-dark .border-\[\#f2f4f7\],
+.store-dark .border-\[\#F2F4F7\],
+.store-dark .divide-\[\#eaecf0\],
+.store-dark .divide-\[\#EAECF0\] {
+  border-color: #333741;
+}
+
+.store-dark .border-\[\#d0d5dd\],
+.store-dark .border-\[\#D0D5DD\] {
+  border-color: #373A41;
+}
+
+.store-dark .border-\[\#fecdca\],
+.store-dark .border-\[\#FECDCA\],
+.store-dark .border-\[\#fda29b\],
+.store-dark .border-\[\#FDA29B\] {
+  border-color: rgb(240 68 56 / 0.4);
+}
+
+.store-dark .border-\[\#abefc6\],
+.store-dark .border-\[\#ABEFC6\] {
+  border-color: rgb(23 178 106 / 0.4);
+}
+
+.store-dark .border-\[\#fedf89\],
+.store-dark .border-\[\#FEDF89\],
+.store-dark .border-\[\#f9dbaf\],
+.store-dark .border-\[\#F9DBAF\] {
+  border-color: rgb(247 144 9 / 0.4);
+}
+
+/* Brand colours: lighter shades for text, see-through tints for backgrounds. */
+.store-dark .text-brand-700:not(.theme-keep),
+.store-dark .text-brand-800:not(.theme-keep),
+.store-dark .text-brand-900:not(.theme-keep),
+.store-dark .hover\:text-brand-700:hover,
+.store-dark .hover\:text-brand-800:hover {
+  color: rgb(var(--brand-300));
+}
+.store-dark .bg-brand-50,
+.store-dark .hover\:bg-brand-50:hover {
+  background-color: rgb(var(--brand-500) / 0.14);
+}
+.store-dark .bg-brand-100 {
+  background-color: rgb(var(--brand-500) / 0.24);
+}
+.store-dark .border-brand-100,
+.store-dark .border-brand-200 {
+  border-color: rgb(var(--brand-500) / 0.35);
+}
+.store-dark .from-brand-50 {
+  --tw-gradient-from: rgb(var(--brand-500) / 0.14) var(--tw-gradient-from-position);
+}
+.store-dark .to-white {
+  --tw-gradient-to: #161B26 var(--tw-gradient-to-position);
+}
+
+/* ---------- Corners ---------- */
+
+.store-r-sharp .rounded,
+.store-r-sharp .rounded-md,
+.store-r-sharp .rounded-lg { border-radius: 3px; }
+.store-r-sharp .rounded-xl { border-radius: 4px; }
+.store-r-sharp .rounded-2xl { border-radius: 6px; }
+.store-r-round .rounded-lg { border-radius: 14px; }
+.store-r-round .rounded-xl { border-radius: 18px; }
+.store-r-round .rounded-2xl { border-radius: 28px; }
+
+/* ---------- Theme colours everywhere (store and admin) ----------
+ * Icons and a few spots were drawn with fixed colours from the original blue/orange design.
+ * These rules point them at the theme palette instead. CSS beats SVG presentation
+ * attributes, so fill="#1D4ED8" follows the theme without touching each icon. */
+
+.store-themed [fill="#1D4ED8" i] { fill: rgb(var(--brand-700)); }
+.store-themed [stroke="#1D4ED8" i] { stroke: rgb(var(--brand-700)); }
+.store-themed [stop-color="#1D4ED8" i] { stop-color: rgb(var(--brand-700)); }
+.store-themed .text-\[\#1D4ED8\] { color: rgb(var(--brand-700)); }
+.store-themed .text-\[\#1d4ed8\] { color: rgb(var(--brand-700)); }
+.store-themed .bg-\[\#1D4ED8\] { background-color: rgb(var(--brand-700)); }
+.store-themed .bg-\[\#1d4ed8\] { background-color: rgb(var(--brand-700)); }
+.store-themed .border-\[\#1D4ED8\] { border-color: rgb(var(--brand-700)); }
+.store-themed .border-\[\#1d4ed8\] { border-color: rgb(var(--brand-700)); }
+.store-themed [fill="#175CD3" i] { fill: rgb(var(--brand-700)); }
+.store-themed [stroke="#175CD3" i] { stroke: rgb(var(--brand-700)); }
+.store-themed [stop-color="#175CD3" i] { stop-color: rgb(var(--brand-700)); }
+.store-themed .text-\[\#175CD3\] { color: rgb(var(--brand-700)); }
+.store-themed .text-\[\#175cd3\] { color: rgb(var(--brand-700)); }
+.store-themed .bg-\[\#175CD3\] { background-color: rgb(var(--brand-700)); }
+.store-themed .bg-\[\#175cd3\] { background-color: rgb(var(--brand-700)); }
+.store-themed .border-\[\#175CD3\] { border-color: rgb(var(--brand-700)); }
+.store-themed .border-\[\#175cd3\] { border-color: rgb(var(--brand-700)); }
+.store-themed [fill="#1570EF" i] { fill: rgb(var(--brand-600)); }
+.store-themed [stroke="#1570EF" i] { stroke: rgb(var(--brand-600)); }
+.store-themed [stop-color="#1570EF" i] { stop-color: rgb(var(--brand-600)); }
+.store-themed .text-\[\#1570EF\] { color: rgb(var(--brand-600)); }
+.store-themed .text-\[\#1570ef\] { color: rgb(var(--brand-600)); }
+.store-themed .bg-\[\#1570EF\] { background-color: rgb(var(--brand-600)); }
+.store-themed .bg-\[\#1570ef\] { background-color: rgb(var(--brand-600)); }
+.store-themed .border-\[\#1570EF\] { border-color: rgb(var(--brand-600)); }
+.store-themed .border-\[\#1570ef\] { border-color: rgb(var(--brand-600)); }
+.store-themed [fill="#155EEF" i] { fill: rgb(var(--brand-600)); }
+.store-themed [stroke="#155EEF" i] { stroke: rgb(var(--brand-600)); }
+.store-themed [stop-color="#155EEF" i] { stop-color: rgb(var(--brand-600)); }
+.store-themed .text-\[\#155EEF\] { color: rgb(var(--brand-600)); }
+.store-themed .text-\[\#155eef\] { color: rgb(var(--brand-600)); }
+.store-themed .bg-\[\#155EEF\] { background-color: rgb(var(--brand-600)); }
+.store-themed .bg-\[\#155eef\] { background-color: rgb(var(--brand-600)); }
+.store-themed .border-\[\#155EEF\] { border-color: rgb(var(--brand-600)); }
+.store-themed .border-\[\#155eef\] { border-color: rgb(var(--brand-600)); }
+.store-themed [fill="#2563EB" i] { fill: rgb(var(--brand-600)); }
+.store-themed [stroke="#2563EB" i] { stroke: rgb(var(--brand-600)); }
+.store-themed [stop-color="#2563EB" i] { stop-color: rgb(var(--brand-600)); }
+.store-themed .text-\[\#2563EB\] { color: rgb(var(--brand-600)); }
+.store-themed .text-\[\#2563eb\] { color: rgb(var(--brand-600)); }
+.store-themed .bg-\[\#2563EB\] { background-color: rgb(var(--brand-600)); }
+.store-themed .bg-\[\#2563eb\] { background-color: rgb(var(--brand-600)); }
+.store-themed .border-\[\#2563EB\] { border-color: rgb(var(--brand-600)); }
+.store-themed .border-\[\#2563eb\] { border-color: rgb(var(--brand-600)); }
+.store-themed [fill="#1E40AF" i] { fill: rgb(var(--brand-800)); }
+.store-themed [stroke="#1E40AF" i] { stroke: rgb(var(--brand-800)); }
+.store-themed [stop-color="#1E40AF" i] { stop-color: rgb(var(--brand-800)); }
+.store-themed .text-\[\#1E40AF\] { color: rgb(var(--brand-800)); }
+.store-themed .text-\[\#1e40af\] { color: rgb(var(--brand-800)); }
+.store-themed .bg-\[\#1E40AF\] { background-color: rgb(var(--brand-800)); }
+.store-themed .bg-\[\#1e40af\] { background-color: rgb(var(--brand-800)); }
+.store-themed .border-\[\#1E40AF\] { border-color: rgb(var(--brand-800)); }
+.store-themed .border-\[\#1e40af\] { border-color: rgb(var(--brand-800)); }
+.store-themed [fill="#3B82F6" i] { fill: rgb(var(--brand-500)); }
+.store-themed [stroke="#3B82F6" i] { stroke: rgb(var(--brand-500)); }
+.store-themed [stop-color="#3B82F6" i] { stop-color: rgb(var(--brand-500)); }
+.store-themed .text-\[\#3B82F6\] { color: rgb(var(--brand-500)); }
+.store-themed .text-\[\#3b82f6\] { color: rgb(var(--brand-500)); }
+.store-themed .bg-\[\#3B82F6\] { background-color: rgb(var(--brand-500)); }
+.store-themed .bg-\[\#3b82f6\] { background-color: rgb(var(--brand-500)); }
+.store-themed .border-\[\#3B82F6\] { border-color: rgb(var(--brand-500)); }
+.store-themed .border-\[\#3b82f6\] { border-color: rgb(var(--brand-500)); }
+.store-themed [fill="#2E90FA" i] { fill: rgb(var(--brand-500)); }
+.store-themed [stroke="#2E90FA" i] { stroke: rgb(var(--brand-500)); }
+.store-themed [stop-color="#2E90FA" i] { stop-color: rgb(var(--brand-500)); }
+.store-themed .text-\[\#2E90FA\] { color: rgb(var(--brand-500)); }
+.store-themed .text-\[\#2e90fa\] { color: rgb(var(--brand-500)); }
+.store-themed .bg-\[\#2E90FA\] { background-color: rgb(var(--brand-500)); }
+.store-themed .bg-\[\#2e90fa\] { background-color: rgb(var(--brand-500)); }
+.store-themed .border-\[\#2E90FA\] { border-color: rgb(var(--brand-500)); }
+.store-themed .border-\[\#2e90fa\] { border-color: rgb(var(--brand-500)); }
+.store-themed [fill="#84ADFF" i] { fill: rgb(var(--brand-300)); }
+.store-themed [stroke="#84ADFF" i] { stroke: rgb(var(--brand-300)); }
+.store-themed [stop-color="#84ADFF" i] { stop-color: rgb(var(--brand-300)); }
+.store-themed .text-\[\#84ADFF\] { color: rgb(var(--brand-300)); }
+.store-themed .text-\[\#84adff\] { color: rgb(var(--brand-300)); }
+.store-themed .bg-\[\#84ADFF\] { background-color: rgb(var(--brand-300)); }
+.store-themed .bg-\[\#84adff\] { background-color: rgb(var(--brand-300)); }
+.store-themed .border-\[\#84ADFF\] { border-color: rgb(var(--brand-300)); }
+.store-themed .border-\[\#84adff\] { border-color: rgb(var(--brand-300)); }
+.store-themed [fill="#B2DDFF" i] { fill: rgb(var(--brand-200)); }
+.store-themed [stroke="#B2DDFF" i] { stroke: rgb(var(--brand-200)); }
+.store-themed [stop-color="#B2DDFF" i] { stop-color: rgb(var(--brand-200)); }
+.store-themed .text-\[\#B2DDFF\] { color: rgb(var(--brand-200)); }
+.store-themed .text-\[\#b2ddff\] { color: rgb(var(--brand-200)); }
+.store-themed .bg-\[\#B2DDFF\] { background-color: rgb(var(--brand-200)); }
+.store-themed .bg-\[\#b2ddff\] { background-color: rgb(var(--brand-200)); }
+.store-themed .border-\[\#B2DDFF\] { border-color: rgb(var(--brand-200)); }
+.store-themed .border-\[\#b2ddff\] { border-color: rgb(var(--brand-200)); }
+.store-themed [fill="#D1E9FF" i] { fill: rgb(var(--brand-100)); }
+.store-themed [stroke="#D1E9FF" i] { stroke: rgb(var(--brand-100)); }
+.store-themed [stop-color="#D1E9FF" i] { stop-color: rgb(var(--brand-100)); }
+.store-themed .text-\[\#D1E9FF\] { color: rgb(var(--brand-100)); }
+.store-themed .text-\[\#d1e9ff\] { color: rgb(var(--brand-100)); }
+.store-themed .bg-\[\#D1E9FF\] { background-color: rgb(var(--brand-100)); }
+.store-themed .bg-\[\#d1e9ff\] { background-color: rgb(var(--brand-100)); }
+.store-themed .border-\[\#D1E9FF\] { border-color: rgb(var(--brand-100)); }
+.store-themed .border-\[\#d1e9ff\] { border-color: rgb(var(--brand-100)); }
+.store-themed [fill="#DBEAFE" i] { fill: rgb(var(--brand-100)); }
+.store-themed [stroke="#DBEAFE" i] { stroke: rgb(var(--brand-100)); }
+.store-themed [stop-color="#DBEAFE" i] { stop-color: rgb(var(--brand-100)); }
+.store-themed .text-\[\#DBEAFE\] { color: rgb(var(--brand-100)); }
+.store-themed .text-\[\#dbeafe\] { color: rgb(var(--brand-100)); }
+.store-themed .bg-\[\#DBEAFE\] { background-color: rgb(var(--brand-100)); }
+.store-themed .bg-\[\#dbeafe\] { background-color: rgb(var(--brand-100)); }
+.store-themed .border-\[\#DBEAFE\] { border-color: rgb(var(--brand-100)); }
+.store-themed .border-\[\#dbeafe\] { border-color: rgb(var(--brand-100)); }
+.store-themed [fill="#EFF8FF" i] { fill: rgb(var(--brand-50)); }
+.store-themed [stroke="#EFF8FF" i] { stroke: rgb(var(--brand-50)); }
+.store-themed [stop-color="#EFF8FF" i] { stop-color: rgb(var(--brand-50)); }
+.store-themed .text-\[\#EFF8FF\] { color: rgb(var(--brand-50)); }
+.store-themed .text-\[\#eff8ff\] { color: rgb(var(--brand-50)); }
+.store-themed .bg-\[\#EFF8FF\] { background-color: rgb(var(--brand-50)); }
+.store-themed .bg-\[\#eff8ff\] { background-color: rgb(var(--brand-50)); }
+.store-themed .border-\[\#EFF8FF\] { border-color: rgb(var(--brand-50)); }
+.store-themed .border-\[\#eff8ff\] { border-color: rgb(var(--brand-50)); }
+.store-themed [fill="#EFF6FF" i] { fill: rgb(var(--brand-50)); }
+.store-themed [stroke="#EFF6FF" i] { stroke: rgb(var(--brand-50)); }
+.store-themed [stop-color="#EFF6FF" i] { stop-color: rgb(var(--brand-50)); }
+.store-themed .text-\[\#EFF6FF\] { color: rgb(var(--brand-50)); }
+.store-themed .text-\[\#eff6ff\] { color: rgb(var(--brand-50)); }
+.store-themed .bg-\[\#EFF6FF\] { background-color: rgb(var(--brand-50)); }
+.store-themed .bg-\[\#eff6ff\] { background-color: rgb(var(--brand-50)); }
+.store-themed .border-\[\#EFF6FF\] { border-color: rgb(var(--brand-50)); }
+.store-themed .border-\[\#eff6ff\] { border-color: rgb(var(--brand-50)); }
+.store-themed [fill="#F97316" i] { fill: rgb(var(--accent-500)); }
+.store-themed [stroke="#F97316" i] { stroke: rgb(var(--accent-500)); }
+.store-themed [stop-color="#F97316" i] { stop-color: rgb(var(--accent-500)); }
+.store-themed .text-\[\#F97316\] { color: rgb(var(--accent-500)); }
+.store-themed .text-\[\#f97316\] { color: rgb(var(--accent-500)); }
+.store-themed .bg-\[\#F97316\] { background-color: rgb(var(--accent-500)); }
+.store-themed .bg-\[\#f97316\] { background-color: rgb(var(--accent-500)); }
+.store-themed .border-\[\#F97316\] { border-color: rgb(var(--accent-500)); }
+.store-themed .border-\[\#f97316\] { border-color: rgb(var(--accent-500)); }
+.store-themed [fill="#EF6820" i] { fill: rgb(var(--accent-500)); }
+.store-themed [stroke="#EF6820" i] { stroke: rgb(var(--accent-500)); }
+.store-themed [stop-color="#EF6820" i] { stop-color: rgb(var(--accent-500)); }
+.store-themed .text-\[\#EF6820\] { color: rgb(var(--accent-500)); }
+.store-themed .text-\[\#ef6820\] { color: rgb(var(--accent-500)); }
+.store-themed .bg-\[\#EF6820\] { background-color: rgb(var(--accent-500)); }
+.store-themed .bg-\[\#ef6820\] { background-color: rgb(var(--accent-500)); }
+.store-themed .border-\[\#EF6820\] { border-color: rgb(var(--accent-500)); }
+.store-themed .border-\[\#ef6820\] { border-color: rgb(var(--accent-500)); }
+.store-themed [fill="#EA580C" i] { fill: rgb(var(--accent-600)); }
+.store-themed [stroke="#EA580C" i] { stroke: rgb(var(--accent-600)); }
+.store-themed [stop-color="#EA580C" i] { stop-color: rgb(var(--accent-600)); }
+.store-themed .text-\[\#EA580C\] { color: rgb(var(--accent-600)); }
+.store-themed .text-\[\#ea580c\] { color: rgb(var(--accent-600)); }
+.store-themed .bg-\[\#EA580C\] { background-color: rgb(var(--accent-600)); }
+.store-themed .bg-\[\#ea580c\] { background-color: rgb(var(--accent-600)); }
+.store-themed .border-\[\#EA580C\] { border-color: rgb(var(--accent-600)); }
+.store-themed .border-\[\#ea580c\] { border-color: rgb(var(--accent-600)); }
+.store-themed [fill="#FB6514" i] { fill: rgb(var(--accent-500)); }
+.store-themed [stroke="#FB6514" i] { stroke: rgb(var(--accent-500)); }
+.store-themed [stop-color="#FB6514" i] { stop-color: rgb(var(--accent-500)); }
+.store-themed .text-\[\#FB6514\] { color: rgb(var(--accent-500)); }
+.store-themed .text-\[\#fb6514\] { color: rgb(var(--accent-500)); }
+.store-themed .bg-\[\#FB6514\] { background-color: rgb(var(--accent-500)); }
+.store-themed .bg-\[\#fb6514\] { background-color: rgb(var(--accent-500)); }
+.store-themed .border-\[\#FB6514\] { border-color: rgb(var(--accent-500)); }
+.store-themed .border-\[\#fb6514\] { border-color: rgb(var(--accent-500)); }
+.store-themed .border-indigo-500 { border-color: rgb(var(--brand-500)); }
+
+/* ---------- Dark mode: more admin colours ---------- */
+
+.store-dark .hover\:text-\[\#101828\]:hover { color: #F5F5F6; }
+.store-dark .hover\:bg-\[\#FEF3F2\]:hover { background-color: rgb(240 68 56 / 0.2); }
+.store-dark .hover\:text-\[\#B42318\]:hover { color: #FDA29B; }
+.store-dark .bg-\[\#F4F3FF\] { background-color: rgb(122 90 248 / 0.16); }
+.store-dark .border-\[\#D9D6FE\] { border-color: rgb(122 90 248 / 0.4); }
+.store-dark .text-\[\#5925DC\] { color: #BDB4FE; }
+.store-dark .bg-brand-50\/40, .store-dark .hover\:bg-brand-50\/40:hover, .store-dark .hover\:bg-brand-50\/50:hover, .store-dark .bg-brand-50\/50 { background-color: rgb(var(--brand-500) / 0.1); }
+.store-dark .shadow-sm, .store-dark .shadow, .store-dark .shadow-md, .store-dark .shadow-lg, .store-dark .shadow-xl { --tw-shadow-color: rgb(0 0 0 / 0.5); }
+
+/* Near-solid white bars (sticky headers) */
+.store-dark .bg-white\/80:not(.theme-keep),
+.store-dark .bg-white\/90:not(.theme-keep),
+.store-dark .bg-white\/95:not(.theme-keep),
+.store-dark .hover\:bg-white\/80:hover {
+  background-color: rgb(22 27 38 / 0.94);
+}
+
+/* ---------------------------------------------------------------------------
+ * Layout widths (Admin → Content → Theme → Layout, and each section's settings).
+ * --site-max is the site column; --page-w is the window (the theme preview sets
+ * it to its canvas width). "Bleed" pulls an element out of the centred column to
+ * the window edges; .site-inner lines content back up with the column.
+ * ------------------------------------------------------------------------- */
+:root { --page-w: 100vw; --site-max: 1280px; }
+html, body { overflow-x: clip; }
+.site-wrap { width: 100%; max-width: var(--site-max); margin-inline: auto; }
+.bleed { margin-inline: calc((100% - var(--page-w)) / 2); }
+.site-inner { width: 100%; max-width: var(--site-max); margin-inline: auto; }
+
+/* Page sections: data-w = contained (default) | wide | full | edge */
+.blk[data-w='full'], .blk[data-w='edge'] { margin-inline: calc((100% - var(--page-w)) / 2); }
+.blk[data-w='full'] > *, .blk[data-w='edge'] > * { margin-inline: 0; border-radius: 0 !important; }
+.blk[data-w='full'] .blk-inner { max-width: min(72rem, var(--site-max)); }
+.blk[data-w='wide'] .blk-inner, .blk[data-w='edge'] .blk-inner { max-width: none; }
+.blk[data-w='wide'] > article, .blk[data-w='edge'] > article { max-width: none; }
+.blk[data-w='edge'] > * { padding-inline: clamp(1rem, 4vw, 3rem); }
+
+/* Space around sections: per section (data-sp), else the theme default (store-sp-*). Spacers keep their own height. */
+.blk[data-sp='none']:not([data-type='spacer']) > * { margin-block: 0; }
+.blk[data-sp='none'][data-bg='none']:not([data-type='spacer']) > * { padding-block: 0; }
+.blk[data-sp='none']:not([data-bg='none']) > * { padding-block: 2rem; }
+.blk[data-sp='small']:not([data-type='spacer']) > * { margin-block: 0.5rem; padding-block: 1.5rem; }
+.blk[data-sp='large']:not([data-type='spacer']) > * { margin-block: 2.5rem; padding-block: 5rem; }
+.store-sp-compact .blk:not([data-sp]):not([data-type='spacer']) > * { margin-block: 0.75rem; padding-block: 1.75rem; }
+.store-sp-spacious .blk:not([data-sp]):not([data-type='spacer']) > * { margin-block: 2rem; padding-block: 4.5rem; }

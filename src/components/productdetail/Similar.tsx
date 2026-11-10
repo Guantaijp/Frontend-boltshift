@@ -8,9 +8,11 @@ import shoe4 from '../../assets/shoe4.png';
 import fire2 from '../../assets/1F525_Fire_v13_Still 1.svg';
 import Selected from '../../assets/State=Selected.svg';
 import Default from '../../assets/State=Default.svg';
+import { shelfTile } from '../homepage/gridClasses';
 
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom'
+import { currencySymbol } from '../../config/store';
 
 interface Similar {
   id: number;
@@ -98,13 +100,13 @@ const Similar: React.FC = () => {
 
         <div
             style={{
-              maxWidth: '1248px',
+              maxWidth: '100%',
             }}
-            className="gap-4 justify-center items-center grid 2xl:grid-cols-7 xl:grid-cols-7 lg:grid-cols-7 md:grid-cols-5 sm:grid-cols-4 sm:gap-3 xs:grid-cols-2 xs:gap-3 2xs:grid-cols-1 my-4">
+            className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-3 tab:gap-4 my-4">
           {similars.map((deal) => (
-              <Link to='/detail'>
-                <div className= " myComponent max-w-[160px] min-w-[135px]  hover:bg-gradient-to-r from-[#F6CEEC] to-[#D939cd] p-0.5 hover:rounded-2xl border border-[#eaecf0] rounded-xl">
-                  <div className=" flex flex-col justify-between items-center  rounded-xl flex-grow-0 flex-shrink-0 h-72 relative overflow-hidden pb-3 bg-white">
+              <Link key={deal.id} to={`/detail/${deal.id}`}>
+                <div className={`myComponent h-full ${shelfTile}`}>
+                  <div className=" flex flex-col justify-between items-center  rounded-xl flex-grow-0 flex-shrink-0 h-full min-h-72 gap-2 relative overflow-hidden pb-3 bg-white">
                     <div className="self-stretch flex-grow-0 rounded-tr-xl rounded-tl-xl flex-shrink-0 h-40 relative overflow-hidden bg-[#d0d5dd]">
 
                       <div className=" relative m-0 p-0">
@@ -136,15 +138,15 @@ const Similar: React.FC = () => {
 
                         </div>
                         <div className="flex justify-center items-start flex-grow-0 flex-shrink-0 relative">
-                          <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#870064]">Kshs.</p>
-                          <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#870064]">
+                          <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-700">{currencySymbol()}</p>
+                          <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-brand-700">
                             {deal.price}
                           </p>
                         </div>
                       </div>
                       <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 gap-1">
-                        <div className="flex justify-start items-start flex-grow relative overflow-hidden rounded-lg bg-[#ffb8ec]">
-                          <div className="bg-[#870064] h-1 rounded-full" style={{ width: `${deal.left}%` }}></div>
+                        <div className="flex justify-start items-start flex-grow relative overflow-hidden rounded-lg bg-brand-200">
+                          <div className="bg-brand-700 h-1 rounded-full" style={{ width: `${deal.left}%` }}></div>
                         </div>
                         <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-1">
                           <div className="flex-grow-0 flex-shrink-0 w-4 h-4 relative overflow-hidden">
@@ -153,8 +155,8 @@ const Similar: React.FC = () => {
                                 className="w-4 h-4 absolute left-[-0.52px] top-[-0.52px] object-cover"
                             />
                           </div>
-                          <p className="flex-grow-0 flex-shrink-0 text-xs text-left text-[#870064]">{deal.left}</p>
-                          <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#870064]"> Left</p>
+                          <p className="flex-grow-0 flex-shrink-0 text-xs text-left text-brand-700">{deal.left}</p>
+                          <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-700"> Left</p>
                         </div>
                       </div>
 
@@ -183,7 +185,7 @@ const Similar: React.FC = () => {
                             <rect width={32} height={32} rx={16} fill="#F9FAFB" />
                             <path
                                 d="M18.7409 10C21.0891 10 22.6668 12.235 22.6668 14.32C22.6668 18.5425 16.1187 22 16.0002 22C15.8816 22 9.3335 18.5425 9.3335 14.32C9.3335 12.235 10.9113 10 13.2594 10C14.6076 10 15.4891 10.6825 16.0002 11.2825C16.5113 10.6825 17.3928 10 18.7409 10Z"
-                                stroke="#66004B"
+                                stroke="#1E40AF"
                                 stroke-width="1.33333"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"

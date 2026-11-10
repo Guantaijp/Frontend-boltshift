@@ -9,6 +9,7 @@ import { Rate } from 'antd';
 import { Share } from "./Share";
 import Compare from "./Compare";
 import Sliders from "./Sliders"
+import { currencySymbol } from '../../config/store';
 
 
 // interface Product {
@@ -100,7 +101,7 @@ const Display: React.FC<DisplayProps> = ({ product, }) => {
                   <div className="flex justify-start items-start flex-grow-0 flex-shrink-0 gap-2">
                     <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-1">
                       <p className="flex-grow-0 flex-shrink-0 text-xl font-medium text-center text-[#667085]">
-                        Kshs.
+                        {currencySymbol()}
                       </p>
                       <p className="flex-grow-0 flex-shrink-0 text-xl font-semibold text-center text-black">
                         {product.attributes.price}
@@ -249,16 +250,16 @@ const Display: React.FC<DisplayProps> = ({ product, }) => {
                   <img src={plus} onClick={handleIncrement} style={{ cursor: "pointer" }} />
                 </div>
                 <div
-                  className="flex justify-center items-center flex-grow relative overflow-hidden gap-2  py-3 rounded-lg bg-[#fff0fb] border-0 border-[#ffb8ec]"
+                  className="flex justify-center items-center flex-grow relative overflow-hidden gap-2  py-3 rounded-lg bg-brand-50 border-0 border-brand-200"
                   style={{ boxShadow: "0px 1px 2px 0 rgba(16,24,40,0.05)" }}>
                   <img src={shopping} />
-                  <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-[#4d0039]">
+                  <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-brand-900">
                     Add to Cart
                   </p>
                 </div>
               </div>
 
-              <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 w-full relative overflow-hidden px-5 py-3 rounded-lg bg-[#66004b] border border-[#66004b]"
+              <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 w-full relative overflow-hidden px-5 py-3 rounded-lg bg-brand-800 border border-brand-800"
                 style={{ boxShadow: "0px 1px 2px 0 rgba(16,24,40,0.05)" }}
               >
                 <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-white">

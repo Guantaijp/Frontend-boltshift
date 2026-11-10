@@ -61,7 +61,7 @@ const  HeroMobile: React.FC = () => {
                                 </div>
                                 <div className="flex flex-col justify-center items-center self-stretch flex-grow-0 flex-shrink-0">
                                     <div className="flex justify-center items-start flex-grow-0 flex-shrink-0 relative overflow-hidden">
-                                        <p className="flex-grow-0 flex-shrink-0 w-64 text-2xl font-semibold text-center text-[#870064]">
+                                        <p className="flex-grow-0 flex-shrink-0 w-64 text-2xl font-semibold text-center text-brand-700">
                                             {deal.name.length > 38 ? `${deal.name.slice(0, 38)}...` : deal.name}
                                         </p>
                                     </div>
@@ -72,7 +72,7 @@ const  HeroMobile: React.FC = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="w-64 mx-auto flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-[#66004b] border border-[#66004b]">
+                            <div className="w-64 mx-auto flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-brand-800 border border-brand-800">
                                 <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-white">
                                     Shop Now
                                 </p>
@@ -97,7 +97,7 @@ const  HeroMobile: React.FC = () => {
                         </div>
                         <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-4">
                             <div
-                                className="flex-grow-0 flex-shrink-0 w-2 h-2 relative overflow-hidden rounded bg-[#4d0039]"
+                                className="flex-grow-0 flex-shrink-0 w-2 h-2 relative overflow-hidden rounded bg-brand-900"
                             ></div>
                             <div
                                 className="flex-grow-0 flex-shrink-0 w-2.5 h-2.5 relative overflow-hidden rounded-md bg-[#f2f4f7] mix-blend-multiply"

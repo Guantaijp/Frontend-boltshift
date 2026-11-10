@@ -53,50 +53,50 @@ const SpecialTimer: React.FC = () => {
     <>
   
          <div className="flex flex-col justify-start items-center flex-grow-0 flex-shrink-0 gap-1">
-          <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-12 relative gap-2 px-3 py-2 rounded bg-[#330025]">
+          <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-12 relative gap-2 px-3 py-2 rounded bg-brand-950">
             <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-white">{countdownTime.countdownDays}</p>
           </div>
           <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-2">
-            <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#330025]">Days</p>
+            <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-950">Days</p>
           </div>
         </div>
         <div className="flex flex-col justify-start items-center flex-grow-0 flex-shrink-0 gap-1">
           <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-1 relative gap-2 px-1 py-2 rounded">
-            <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-[#330025]">:</p>
+            <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-brand-950">:</p>
           </div>
         </div>
         <div className="flex flex-col justify-start items-center flex-grow-0 flex-shrink-0 gap-1">
-          <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-12 relative gap-2 px-3 py-2 rounded bg-[#330025]">
+          <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-12 relative gap-2 px-3 py-2 rounded bg-brand-950">
             <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-white">{countdownTime.countdownHours}</p>
           </div>
           <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-2">
-            <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#330025]">Hrs</p>
+            <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-950">Hrs</p>
           </div>
         </div>
         <div className="flex flex-col justify-start items-center flex-grow-0 flex-shrink-0 gap-1">
           <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-1 relative gap-2 px-1 py-2 rounded">
-            <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-[#330025]">:</p>
+            <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-brand-950">:</p>
           </div>
         </div>
         <div className="flex flex-col justify-start items-center flex-grow-0 flex-shrink-0 gap-1">
-          <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-12 relative gap-2 px-3 py-2 rounded bg-[#330025]">
+          <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-12 relative gap-2 px-3 py-2 rounded bg-brand-950">
             <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-white">{countdownTime.countdownMinutes}</p>
           </div>
           <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-2">
-            <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#330025]">Mins</p>
+            <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-950">Mins</p>
           </div>
         </div>
         <div className="flex flex-col justify-start items-center flex-grow-0 flex-shrink-0 gap-1">
           <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-1 relative gap-2 px-1 py-2 rounded">
-            <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-[#330025]">:</p>
+            <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-brand-950">:</p>
           </div>
         </div>
         <div className="flex flex-col justify-start items-center flex-grow-0 flex-shrink-0 gap-1">
-          <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-12 relative gap-2 px-3 py-2 rounded bg-[#330025]">
+          <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-12 w-12 relative gap-2 px-3 py-2 rounded bg-brand-950">
             <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-white">{countdownTime.countdownSeconds}</p>
           </div>
           <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-2">
-            <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#330025]">Sec</p>
+            <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-950">Sec</p>
           </div>
         </div>
     </>

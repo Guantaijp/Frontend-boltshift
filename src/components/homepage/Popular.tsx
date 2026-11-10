@@ -9,19 +9,19 @@ const tabData = [
   {
     label: 'Featured Products',
     value: 'tab1',
-    color: '#66004B',
+    color: '#1E40AF',
     component: ProductFeatured,
   },
   {
     label: 'Top Rated Products',
     value: 'tab2',
-    color: '#66004B',
+    color: '#1E40AF',
     component : TopRated,
   },
   {
     label: 'OnSale Products',
     value: 'tab3',
-    color: '#66004B',
+    color: '#1E40AF',
     component: Onsale,
   },
 ];
@@ -43,7 +43,7 @@ function Popular() {
             {tabData.map((tab) => (
                 <Tabs.Trigger
                     key={tab.value}
-                    className="w-fit-content mr-4 h-[45px] inline-block items-start justify-start text-[15px] leading-none select-none data-[state=active] data-[state=active]:shadow-[inset_0_-1px_0_0,0_1px_0_0] data-[state=active]:shadow-current data-[state=active]:focus:relative cursor-default data-[state=inactive]:text-[#667085] data-[state=active]:text-[#4D0039] font-medium text-left"
+                    className="w-fit-content mr-4 h-[45px] inline-block items-start justify-start text-[15px] leading-none select-none data-[state=active] data-[state=active]:shadow-[inset_0_-1px_0_0,0_1px_0_0] data-[state=active]:shadow-current data-[state=active]:focus:relative cursor-default data-[state=inactive]:text-[#667085] data-[state=active]:text-brand-900 font-medium text-left"
                     value={tab.value}
                 >
                     {tab.label}

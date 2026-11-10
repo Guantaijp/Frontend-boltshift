@@ -1,0 +1,18 @@
+<svg width="300" height="72" viewBox="0 0 300 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="tsw_bg" x1="0" y1="3" x2="66" y2="69" gradientUnits="userSpaceOnUse">
+<stop stop-color="#60A5FA"/>
+<stop offset="1" stop-color="#1D4ED8"/>
+</linearGradient>
+</defs>
+<g transform="translate(0 3) scale(1.5)">
+<rect width="44" height="44" rx="12" fill="url(#tsw_bg)"/>
+<path d="M16.5 16V14.5a5.5 5.5 0 0 1 11 0V16" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="10" y="15" width="24" height="21" rx="4.5" fill="#FFFFFF"/>
+<g stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round">
+<path d="M16 21v10M20 21v10M24 21v10M28 21v10"/>
+<path d="M13.5 29.5L30.5 22.5"/>
+</g>
+</g>
+<text x="82" y="49" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.5" fill="#1E40AF">Tally<tspan fill="#3B82F6">Shop</tspan></text>
+</svg>

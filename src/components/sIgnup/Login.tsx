@@ -1,28 +1,32 @@
 import "../../App.css"
-import google from "../../assets/sigup/Social button.svg"
-import facebook from "../../assets/sigup/Social button groups (1).svg"
-import apple from "../../assets/sigup/Social button groups.svg"
+import SocialButtons from "./SocialButtons.tsx"
 import * as Checkbox from '@radix-ui/react-checkbox';
 import { CheckIcon } from '@radix-ui/react-icons';
 import eye from '../../assets/eye.svg'
 import eyeOff from '../../assets/eye-off.svg'
 import { useState } from 'react'
-import logo from "../../assets/sigup/Brand Logo.svg"
+import { StoreBrand, usePageTitle } from "../common/StoreBrand.tsx";
 import avatar from "../../assets/sigup/Avatar.png"
 import avatar1 from "../../assets/sigup/Avatar (1).png"
 import avatar2 from "../../assets/sigup/Avatar (2).png"
 import avatar3 from "../../assets/sigup/Avatar (3).png"
 import avatar4 from "../../assets/sigup/Avatar (4).png"
 import row from "../../assets/sigup/Row.svg"
-import {useNavigate} from "react-router-dom";
+import {Link, useLocation, useNavigate} from "react-router-dom";
 import {useDispatch} from "react-redux";
 import {signInSchema} from "../../utils/validations.ts";
 import { Controller, useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import {signInAsyc} from "../../store/reducers/auth.reducer.ts";
+import { apiErrorMessage } from "../../config/apiClient.ts";
+import { toast } from "../common/toast.tsx";
+import type { AppDispatch } from "../../store";
+
+const FieldError = ({ message }: { message?: string }) =>
+    message ? <p role="alert" className="text-sm text-[#D92D20]">{message}</p> : null;
 function Login() {
 
-    document.title = "BoltShift | Sign In";
+    usePageTitle("Sign In");
     // const [password, setPassword] = useState("");
     const [type, setType] = useState('password');
     const [icon, setIcon] = useState(eyeOff);
@@ -37,46 +41,46 @@ function Login() {
         }
     }
 
-    const [, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [remember, setRemember] = useState(true);
     const navigate = useNavigate()
-    const dispatch = useDispatch();
+    const location = useLocation();
+    const from = (location.state as { from?: string } | null)?.from || '/';
+    const dispatch = useDispatch<AppDispatch>();
 
-    const { handleSubmit, control } = useForm({
+    const { handleSubmit, control, formState: { errors } } = useForm({
         resolver: yupResolver(signInSchema)
     });
 
-    const onSubmit = async (data:any) => {
+    const onSubmit = async (data: { email: string; password: string }) => {
         setLoading(true);
+        setError('');
         try {
-            const sendData = {
-                identifier: data.email,
-                password: data.password,
-            }
-            const response = await dispatch(signInAsyc(sendData) as any);
-            const token = response.jwt;
-            localStorage.setItem("token", token);
-            navigate("/");
-        } catch (error) {
-            console.log(error)
-        }finally {
+            const res = await dispatch(signInAsyc({ identifier: data.email, password: data.password, remember }));
+            toast(`Welcome back, ${res.user.first_name || res.user.username}!`);
+            navigate(from, { replace: true });
+        } catch (err) {
+            setError(apiErrorMessage(err));
+        } finally {
             setLoading(false)
         }
     }
 
   return (
  <>
-            <div className="flex  w-full h-screen  justify-between my-6">
+            <div className="flex w-full min-h-screen justify-between gap-6 py-6">
 
                 {/* first */}
-                <div className="  w-1/2 login h-screen rounded-3xl flex flex-col  py-3 sm:hidden md:hidden xs:hidden 2xs:hidden ">
-                    <div className="mt-auto rounded-3xl justify-end items-center p-16"
+                <div className="w-1/2 login sticky top-6 self-start h-[calc(100vh-3rem)] min-h-[560px] min-w-0 max-w-[720px] overflow-hidden rounded-3xl flex flex-col py-3 sm:hidden md:hidden xs:hidden 2xs:hidden">
+                    <div className="mt-auto rounded-3xl justify-end items-center p-8 wide:p-16"
                         style={{
-                            background: "linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, #870064 59.37%)"
+                            background: "linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgb(var(--brand-700)) 59.37%)"
                         }}
                     >
                         <div className=" flex flex-col justify-center items-start self-stretch flex-grow-0 flex-shrink-0 gap-12">
                             <div className="flex flex-col justify-start items-center self-stretch flex-grow-0 flex-shrink-0 relative gap-3">
-                                <p className="self-stretch flex-grow-0 flex-shrink-0  text-6xl font-semibold text-left text-white">
+                                <p className="self-stretch text-4xl wide:text-6xl font-semibold text-left text-white break-words">
                                     🌟 Embark on a Brand Odyssey in Our Exquisite Catalog! 🛍️
                                 </p>
                                 <p className="self-stretch flex-grow-0 flex-shrink-0  text-lg font-medium text-left text-white">
@@ -84,7 +88,7 @@ function Login() {
                                     experience. Get started in seconds, no bank card required.
                                 </p>
                             </div>
-                            <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 gap-4">
+                            <div className="flex flex-wrap justify-start items-center gap-4">
                                 <div className="flex justify-start items-start flex-grow-0 flex-shrink-0 gap-2">
                                     <div className="flex justify-start items-start flex-grow-0 flex-shrink-0 space-x-[-12px]">
                                         {/* <div className="flex flex-col justify-center items-center flex-grow-0 flex-shrink-0 h-10 w-10 relative rounded-[200px] bg-[#dcd3cb] border-[1.5px] border-white">
@@ -117,11 +121,11 @@ function Login() {
                 {/* second */}
 
 
-                <form  onSubmit={handleSubmit(onSubmit)} className="flex flex-col justify-center items-center self-stretch flex-grow mx-auto p-4 sm:p-0">
+                <form  onSubmit={handleSubmit(onSubmit)} className="flex flex-col justify-center items-center self-stretch flex-1 min-w-0 mx-auto p-4 sm:p-0">
                     <div className="flex flex-col justify-center items-center gap-8 w-full max-w-md">
                         <div className="flex flex-col justify-start items-center self-stretch gap-6 w-full">
                             <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-2">
-                                <img src={logo} alt="logo" />
+                                <StoreBrand size="lg" />
                             </div>
                             <div className="flex flex-col justify-start items-start self-stretch flex-grow-0 flex-shrink-0 relative gap-3">
                                 <p className="self-stretch flex-grow-0 flex-shrink-0  text-3xl font-semibold text-center text-[#101828]">
@@ -133,6 +137,9 @@ function Login() {
                             </div>
                         </div>
                         <div className="flex flex-col justify-start items-center self-stretch gap-6 rounded-xl w-full">
+                            {error && (
+                                <div role="alert" className="self-stretch rounded-lg border border-[#FECDCA] bg-[#FEF3F2] px-4 py-3 text-sm text-[#B42318]">{error}</div>
+                            )}
                             <div className="flex flex-col justify-start items-start self-stretch flex-grow-0 flex-shrink-0 gap-5">
                                 <div className="flex flex-col w-full justify-start items-start flex-grow relative gap-1.5">
                                     <label className="flex-grow-0  flex-shrink-0 text-xs font-medium text-left text-[#344054]">Email</label>
@@ -146,9 +153,11 @@ function Login() {
                                         id="inputField"
                                         type="email"
                                         placeholder="Enter your email address"
+                                        autoComplete="username"
                                     />
                                         )}
                                     />
+                                    <FieldError message={errors.email?.message} />
                                 </div>
 
                                 <div className="flex flex-col w-full justify-start items-start flex-grow relative gap-1.5">
@@ -175,15 +184,17 @@ function Login() {
                                              <img src={icon} alt="icon" />
                                         </span>
                                     </div>
+                                    <FieldError message={errors.password?.message} />
                                 </div>
 
                             </div>
                             <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0">
                                 <div className="flex justify-start items-start flex-grow gap-2">
                                     <Checkbox.Root
-                                        className="mr-1  flex h-[20px] w-[20px] border border-[#870064] items-center justify-center  bg-white   rounded-md hover:text-[#870064] outline-none "
-                                        defaultChecked
-
+                                        className="mr-1  flex h-[20px] w-[20px] border border-brand-700 items-center justify-center  bg-white   rounded-md hover:text-brand-700 outline-none "
+                                        checked={remember}
+                                        onCheckedChange={(v) => setRemember(v === true)}
+                                        aria-label="Remember me for 30 days"
                                     >
                                         <Checkbox.Indicator className="">
                                             <CheckIcon />
@@ -196,37 +207,28 @@ function Login() {
                                     </div>
                                 </div>
                                 <div className="flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2">
-                                    <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-[#4d0039]">
+                                    <Link to="/forgot-password" className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-brand-900 hover:text-brand-700">
                                         Forgot password
-                                    </p>
+                                    </Link>
                                 </div>
                             </div>
                             <div className="flex flex-col justify-start items-start self-stretch flex-grow-0 flex-shrink-0 gap-4">
                                 <button
                                     type="submit"
-                                    className="flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-[#66004b] border border-[#66004b]"
+                                    disabled={loading}
+                                    className="flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-brand-800 border border-brand-800 disabled:opacity-70"
                                     style={{ boxShadow: "0px 1px 2px 0 rgba(16,24,40,0.05)" }}
                                 >
                                     <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-white">
-                                        Sign in
+                                        {loading ? 'Signing in…' : 'Sign in'}
                                     </p>
                                 </button>
-                                <div className="flex justify-start items-start self-stretch flex-grow-0 flex-shrink-0 gap-4">
-                                    <div className="flex justify-center items-center flex-grow gap-3">
-                                        < img src={apple} alt="google" />
-                                    </div>
-                                    <div className="flex justify-center items-center flex-grow gap-3">
-                                        < img src={google} alt="google" />
-                                    </div>
-                                    <div className="flex justify-center items-center flex-grow gap-3">
-                                        < img src={facebook} alt="google" />
-                                    </div>
-                                </div>
+                                <SocialButtons next={from} mode="signin" />
 
                                 <div className="flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2">
                                     <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-[#475467]">
                                         Don't have an account?{" "}
-                                        <span className="text-[#66004b] cursor-pointer">Sign up</span>
+                                        <Link to="/signup" className="text-brand-800 cursor-pointer">Sign up</Link>
                                     </p>
                                 </div>
                             </div>

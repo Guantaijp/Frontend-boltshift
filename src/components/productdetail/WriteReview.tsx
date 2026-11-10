@@ -16,7 +16,7 @@ function WriteReview() {
     <>
       {/*<img onClick={showModal} src={pencil} />*/}
       <div onClick={showModal}
-           className="flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-[#66004b] border border-[#66004b]"
+           className="flex justify-center items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-brand-800 border border-brand-800"
 
       >
         <svg
@@ -158,7 +158,7 @@ function WriteReview() {
         <div className="flex flex-col justify-start items-center self-stretch flex-grow-0 flex-shrink-0 relative gap-1">
           <div className="flex justify-center items-start self-stretch flex-grow-0 flex-shrink-0 relative gap-1">
             <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2">
-              <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-[#4d0039]">
+              <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-brand-900">
                 Click to upload product media
               </p>
             </div>
@@ -187,7 +187,7 @@ function WriteReview() {
           >
             <path
               d="M4 4.5C4 2.29086 5.79086 0.5 8 0.5H24L36 12.5V36.5C36 38.7091 34.2091 40.5 32 40.5H8C5.79086 40.5 4 38.7091 4 36.5V4.5Z"
-              fill="#66004B"
+              fill="#1E40AF"
             />
             <path
               opacity="0.3"
@@ -222,7 +222,7 @@ function WriteReview() {
           className="w-4 h-4 absolute left-[496px] top-4"
           preserveAspectRatio="none"
         >
-          <rect x="0.5" y={1} width={15} height={15} rx="7.5" fill="#66004B" />
+          <rect x="0.5" y={1} width={15} height={15} rx="7.5" fill="#1E40AF" />
           <path
             d="M11.3337 6L6.75033 10.5833L4.66699 8.5"
             stroke="white"
@@ -230,7 +230,7 @@ function WriteReview() {
             stroke-linecap="round"
             stroke-linejoin="round"
           />
-          <rect x="0.5" y={1} width={15} height={15} rx="7.5" stroke="#66004B" />
+          <rect x="0.5" y={1} width={15} height={15} rx="7.5" stroke="#1E40AF" />
         </svg>
       </div>
       <div className="self-stretch flex-grow-0 flex-shrink-0 h-[72px] relative overflow-hidden rounded-xl bg-white border border-[#eaecf0]">
@@ -286,7 +286,7 @@ function WriteReview() {
               />
               <path
                 d="M16 2.5C18.5819 2.5 21.1135 3.21399 23.315 4.56304C25.5164 5.91208 27.3019 7.84363 28.4741 10.1441C29.6463 12.4446 30.1594 15.0245 29.9568 17.5984C29.7543 20.1724 28.8439 22.6402 27.3262 24.729C25.8086 26.8178 23.7429 28.4463 21.3576 29.4343C18.9722 30.4224 16.36 30.7315 13.8099 30.3276C11.2598 29.9237 8.87103 28.8225 6.90773 27.1457C4.94443 25.4689 3.48306 23.2818 2.68521 20.8262"
-                stroke="#66004B"
+                stroke="#1E40AF"
                 stroke-width={4}
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -326,7 +326,7 @@ function WriteReview() {
     </p>
   </div>
   <div
-    className="flex justify-center items-center flex-grow relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-[#66004b] border border-[#66004b]"
+    className="flex justify-center items-center flex-grow relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-brand-800 border border-brand-800"
     style={{ boxShadow: "0px 1px 2px 0 rgba(16,24,40,0.05)" }}
   >
     <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-white">

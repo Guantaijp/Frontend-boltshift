@@ -1,438 +1,368 @@
-import  {useEffect, useRef, useState} from 'react'
-import detail from '../../assets/profile/file-02.svg'
-import address from '../../assets/profile/marker-pin-01.svg'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { pageTitle } from '../common/StoreBrand';
+import { Link, useSearchParams } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
+import { FileIcon, PinIcon } from './AccountIcons';
+import gear from '../../assets/profile/Gear.svg'
+import eye from '../../assets/eye.svg'
+import eyeOff from '../../assets/eye-off.svg'
 import SelectDemo from './SelectDemo';
 import DatePickerDemo from './DatePickerDemo';
 import Navbar from '../Navbar.tsx'
-import gear from '../../assets/profile/Gear.svg'
 import AccountLayout from './AccountLayout.tsx'
 import Footer from '../Footer.tsx'
-import TextInput from '../reusablecomponents/TextInput.tsx'
-import eye from '../../assets/eye.svg'
-import eyeOff from '../../assets/eye-off.svg'
-import social from '../../assets/checkout/Social button.svg'
-import social2 from '../../assets/checkout/Social button (1).svg'
-import social3 from '../../assets/checkout/Social button (2).svg'
-import social4 from '../../assets/checkout/Social button (3).svg'
-import {useDispatch} from "react-redux";
-import {updateUserProfileAsyc} from "../../store/reducers/auth.reducer.ts";
+import ConnectedAccounts from './ConnectedAccounts.tsx'
+import {
+  changePassword,
+  getSignInMethods,
+  updateUserProfileAsyc,
+  type SignInMethods,
+} from '../../store/reducers/auth.reducer.ts';
+import type { Customer } from '../../store/slices/auth.slice.ts';
+import { apiErrorMessage } from '../../config/apiClient.ts';
+import { toast } from '../common/toast.tsx';
 
+const FIELDS = [
+  'first_name', 'last_name', 'email', 'phone_number', 'birthday', 'gender',
+  'apartment_details', 'street_address', 'country', 'city', 'postal_code',
+] as const;
+type Field = (typeof FIELDS)[number];
+type Form = Record<Field, string>;
+type Errors = Partial<Record<Field | 'old_password' | 'new_password' | 'confirm_password', string>>;
 
-function AccountDetails( { profileData,getProfileData }:any) {
-  document.title = "BoltShift | Account Details"
+const PROVIDER_NAMES: Record<string, string> = { google: 'Google', apple: 'Apple', facebook: 'Facebook' };
+
+/** The profile as form values; the API may send a full timestamp for birthday. */
+const toForm = (p: Partial<Customer> | undefined): Form =>
+  Object.fromEntries(FIELDS.map((f) => {
+    const v = (p?.[f] as string | undefined) ?? '';
+    return [f, f === 'birthday' ? v.slice(0, 10) : v];
+  })) as Form;
+
+function validate(form: Form): Errors {
+  const e: Errors = {};
+  if (!form.first_name.trim()) e.first_name = 'Enter your first name';
+  if (!form.email.trim()) e.email = 'Enter your email';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = 'Enter a valid email address';
+  if (form.phone_number.trim() && !/^\+?[0-9 ()-]{7,20}$/.test(form.phone_number.trim())) e.phone_number = 'Enter a valid phone number';
+  if (form.birthday && form.birthday > new Date().toISOString().slice(0, 10)) e.birthday = 'Birthday can’t be in the future';
+  return e;
+}
+
+/** Same widths as before: two columns on desktop, stacked on small screens. */
+const COL = '2xl:w-[416px] xl:w-[350px] lg:w-[250px] md:w-[350px] sm:w-full xs:w-full flex flex-col gap-1.5';
+const ROW = 'flex md:flex-col sm:flex-col xs:flex-col gap-4';
+const INPUT = 'put appearance-none w-full h-[42px] border rounded-md px-3 text-black outline-none focus-visible:ring-4 focus-visible:ring-brand-100';
+
+function FieldShell({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+  return (
+    <div className={COL}>
+      <label htmlFor={id} className="text-xs font-medium text-left text-[#344054]">{label}</label>
+      {children}
+      {error && <p id={`${id}-error`} className="text-xs text-[#D92D20]">{error}</p>}
+    </div>
+  );
+}
+
+function Input({ id, label, value, onChange, error, type = 'text', autoComplete, placeholder }: {
+  id: string; label: string; value: string; onChange: (v: string) => void; error?: string;
+  type?: string; autoComplete?: string; placeholder?: string;
+}) {
+  return (
+    <FieldShell id={id} label={label} error={error}>
+      <input
+        id={id}
+        type={type}
+        value={value}
+        placeholder={placeholder ?? label}
+        autoComplete={autoComplete}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${INPUT} ${error ? 'border-[#FDA29B]' : 'border-[#d0d5dd]'}`}
+      />
+    </FieldShell>
+  );
+}
+
+function PasswordInput({ id, label, value, onChange, error, autoComplete }: {
+  id: string; label: string; value: string; onChange: (v: string) => void; error?: string; autoComplete: string;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <FieldShell id={id} label={label} error={error}>
+      <div className="relative w-full">
+        <input
+          id={id}
+          type={shown ? 'text' : 'password'}
+          value={value}
+          placeholder={label}
+          autoComplete={autoComplete}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onChange={(e) => onChange(e.target.value)}
+          className={`${INPUT} pr-10 ${error ? 'border-[#FDA29B]' : 'border-[#d0d5dd]'}`}
+        />
+        <button
+          type="button"
+          onClick={() => setShown((s) => !s)}
+          aria-label={shown ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+          className="absolute top-1/2 -translate-y-1/2 right-2 p-1 rounded outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
+        >
+          <img src={shown ? eye : eyeOff} alt="" />
+        </button>
+      </div>
+    </FieldShell>
+  );
+}
+
+function SectionTitle({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2">
+      {icon}
+      <h2 className="text-lg font-semibold text-left text-black">{children}</h2>
+    </div>
+  );
+}
+
+function AccountDetails({ profileData, getProfileData }: any) {
+  const dispatch = useDispatch();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const passwordRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
+    document.title = pageTitle('Account Details');
     getProfileData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [, setLoading] = useState(false);
-  const formRef = useRef(null);
-  const dispatch = useDispatch();
+  // ----- Profile form -----
+  // Keyed on the field values, so a photo or background change doesn't wipe unsaved edits.
+  const savedKey = JSON.stringify(toForm(profileData));
+  const initial = useMemo(() => JSON.parse(savedKey) as Form, [savedKey]);
+  const [form, setForm] = useState<Form>(initial);
+  const [errors, setErrors] = useState<Errors>({});
+  const [saving, setSaving] = useState(false);
+  // Reload the form when the saved profile changes (first load, or after a save).
+  useEffect(() => setForm(initial), [initial]);
 
-  const handleUpdateProfile = async (e: any) => {
+  const set = (f: Field) => (v: string) => {
+    setForm((prev) => ({ ...prev, [f]: v }));
+    if (errors[f]) setErrors((prev) => ({ ...prev, [f]: undefined }));
+  };
+  const changed = FIELDS.filter((f) => form[f].trim() !== initial[f].trim());
+
+  // ----- Password -----
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const passwordTouched = Boolean(oldPassword || newPassword || confirmPassword);
+
+  // ----- Sign-in methods -----
+  const [methods, setMethods] = useState<SignInMethods | null>(null);
+  const [methodsFailed, setMethodsFailed] = useState(false);
+  const loadMethods = useCallback(() => {
+    getSignInMethods()
+      .then((m) => { setMethods(m); setMethodsFailed(false); })
+      .catch(() => setMethodsFailed(true));
+  }, []);
+  useEffect(loadMethods, [loadMethods]);
+  const hasPassword = methods?.password ?? true;
+
+  // Back from "Connect Google" etc.: say how it went, then tidy the URL.
+  useEffect(() => {
+    const linked = searchParams.get('linked');
+    const linkError = searchParams.get('link_error');
+    if (!linked && !linkError) return;
+    if (linked) toast(`${PROVIDER_NAMES[linked] ?? 'Account'} connected. You can now sign in with it.`);
+    if (linkError) toast(linkError);
+    loadMethods();
+    const next = new URLSearchParams(searchParams);
+    next.delete('linked');
+    next.delete('link_error');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams, loadMethods]);
+
+  const dirty = changed.length > 0 || passwordTouched;
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    const next: Errors = validate(form);
+    if (passwordTouched) {
+      if (hasPassword && !oldPassword) next.old_password = 'Enter your current password';
+      if (newPassword.length < 8) next.new_password = 'Use at least 8 characters';
+      else if (hasPassword && newPassword === oldPassword) next.new_password = 'Choose a password different from your current one';
+      if (newPassword !== confirmPassword) next.confirm_password = 'Passwords don’t match';
+    }
+    setErrors(next);
+    if (Object.values(next).some(Boolean)) {
+      toast('Please fix the highlighted fields');
+      return;
+    }
+    if (!dirty) return;
+
+    setSaving(true);
+    const done: string[] = [];
     try {
-      const sendData = {
-        id: profileData?.id,
-            first_name: firstName,
-            last_name: lastName,
-            email: email,
-            phone_number: phoneNumber,
-            birthday: birthday,
-            gender:gender,
-            apartment_details: apartmentDetails,
-            street_address: streetAddress,
-            country: country,
-            city: city,
-           postal_code: postalCode,
+      if (changed.length) {
+        const patch = Object.fromEntries(changed.map((f) => [f, form[f].trim()]));
+        await dispatch(updateUserProfileAsyc(patch) as any);
+        done.push('Profile');
       }
-      setLoading(true);
-      const response = await dispatch(updateUserProfileAsyc(sendData) as any);
-      setLoading(false);
-      console.log(response);
-    } catch (error) {
-      console.log(error);
-      setLoading(false);
-    }
-  }
-
-  const [oldPassword, setOldPassword] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirm] = useState("");
-
-  const [type, setType] = useState("password");
-  const [icon, setIcon] = useState(eyeOff);
-
-  const [confirmType, setConfirmType] = useState("password");
-  const [confirmIcon, setConfirmIcon] = useState(eyeOff);
-
-  const [oldType, setOldType] = useState("password");
-  const [oldIcon, setOldIcon] = useState(eyeOff);
-  const handleToggle = () => {
-    if (type === 'password') {
-      setIcon(eye);
-      setType('text')
-    } else {
-      setIcon(eyeOff)
-      setType('password')
-    }
-  }
-  const handleToggleConfirm = () => {
-    if (confirmType === "password") {
-      setConfirmIcon(eye);
-      setConfirmType("text");
-    } else {
-      setConfirmIcon(eyeOff);
-      setConfirmType("password");
+      if (passwordTouched) {
+        try {
+          await changePassword(hasPassword ? oldPassword : '', newPassword);
+        } catch (err) {
+          const msg = apiErrorMessage(err);
+          setErrors((prev) => ({ ...prev, [/current/i.test(msg) ? 'old_password' : 'new_password']: msg }));
+          throw err;
+        }
+        setOldPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        done.push('password');
+        if (!hasPassword) loadMethods();
+      }
+      toast(`${done.join(' and ')} updated`.replace(/^p/, 'P'));
+    } catch (err) {
+      const msg = apiErrorMessage(err);
+      toast(done.length ? `${done.join(' and ')} updated, but: ${msg}`.replace(/^p/, 'P') : msg);
+    } finally {
+      setSaving(false);
     }
   };
-  const handleToggleOld = () => {
-    if (oldType === "password") {
-      setOldIcon(eye);
-      setOldType("text");
-    } else {
-      setOldIcon(eyeOff);
-      setOldType("password");
-    }
-  }
 
-  // Basic details
-  const [firstName, setFirstName] = useState(profileData?.first_name || '');
-  const [lastName, setLastName] = useState(profileData?.last_name || '');
-  const [email, setEmail] = useState(profileData?.email || '');
-  const [phoneNumber, setPhoneNumber] = useState(profileData?.phone_number || '');
-  const [birthday, setBirthday] = useState(profileData?.birthday || '');
-  const [gender, setGender] =useState(profileData?.gender || '');
-  // //Address details
-  const[apartmentDetails, setApartmentDetails] = useState(profileData?.apartment_details || '');
-  const [streetAddress, setStreetAddress] = useState(profileData?.street_address || '');
-  const [country, setCountry] = useState(profileData?.country || '');
-  const [city, setCity] = useState(profileData?.city || '');
-  const [postalCode, setPostalCode] = useState(profileData?.postal_code || '');
-  // //Password
-  //   const [oldPassword, setOldPassword] = useState(profileData?.password || "");
-  //   const [password, setPassword] = useState("");
-  //   const [confirmPassword, setConfirm] = useState("");
-
-  useEffect(() => {
-    if(profileData) {
-      setFirstName(profileData?.first_name || '');
-      setLastName(profileData?.last_name || '');
-      setEmail(profileData?.email || '');
-      setPhoneNumber(profileData?.phone_number || '');
-      setBirthday(profileData?.birthday || '');
-      setGender(profileData?.gender || '');
-      setApartmentDetails(profileData?.apartment_details || '');
-      setStreetAddress(profileData?.street_address || '');
-      setCountry(profileData?.country || '');
-      setCity(profileData?.city || '');
-      setPostalCode(profileData?.postal_code || '');
-
-    }
-  }, [profileData]);
-
-  //basic details
-  const handleFirstNameChange = (e: any) => {setFirstName(e.target.value);}
-    const handleLastNameChange = (e: any) => {setLastName(e.target.value);}
-    const handleEmailChange = (e: any) => {setEmail(e.target.value);}
-    const handlePhoneNumberChange = (e: any) => {setPhoneNumber(e.target.value);}
-    const handleBirthdayChange = (e: any) => {setBirthday(e.target.value);}
-    const handleGenderChange = (e: any) => {setGender(e.target.value);}
-    //address details
-    const handleApartmentDetailsChange = (e: any) => {setApartmentDetails(e.target.value);}
-    const handleStreetAddressChange = (e: any) => {setStreetAddress(e.target.value);}
-    const handleCountryChange = (e: any) => {setCountry(e.target.value);}
-    const handleCityChange = (e: any) => {setCity(e.target.value);}
-    const handlePostalCodeChange = (e: any) => {setPostalCode(e.target.value);}
-    //password
-    // const handleOldPasswordChange = (e: any) => {setOldPassword(e.target.value);}
-    // const handlePasswordChange = (e: any) => {setPassword(e.target.value);}
-    // const handleConfirmPasswordChange = (e: any) => {setConfirm(e.target.value);}
-
-
-
-
+  const discard = () => {
+    setForm(initial);
+    setErrors({});
+    setOldPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+  };
 
   return (
     <>
-        <Navbar />
+      <Navbar />
       <div className="mx-4">
-        <div className=" flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-3 p-4">
-          <svg
-              width={20}
-              height={20}
-              viewBox="0 0 20 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="flex-grow-0 flex-shrink-0 w-5 h-5 relative"
-              preserveAspectRatio="xMidYMid meet"
-          >
-            <path
-                d="M6.66667 14.1668H13.3333M9.18141 2.30345L3.52949 6.69939C3.15168 6.99324 2.96278 7.14017 2.82669 7.32417C2.70614 7.48716 2.61633 7.67077 2.56169 7.866C2.5 8.08639 2.5 8.3257 2.5 8.80433V14.8334C2.5 15.7669 2.5 16.2336 2.68166 16.5901C2.84144 16.9037 3.09641 17.1587 3.41002 17.3185C3.76654 17.5001 4.23325 17.5001 5.16667 17.5001H14.8333C15.7668 17.5001 16.2335 17.5001 16.59 17.3185C16.9036 17.1587 17.1586 16.9037 17.3183 16.5901C17.5 16.2336 17.5 15.7669 17.5 14.8334V8.80433C17.5 8.3257 17.5 8.08639 17.4383 7.866C17.3837 7.67077 17.2939 7.48716 17.1733 7.32417C17.0372 7.14017 16.8483 6.99324 16.4705 6.69939L10.8186 2.30345C10.5258 2.07574 10.3794 1.96189 10.2178 1.91812C10.0752 1.87951 9.92484 1.87951 9.78221 1.91812C9.62057 1.96189 9.47418 2.07574 9.18141 2.30345Z"
-                stroke="#475467"
-                stroke-width={2}
-                stroke-linecap="round"
-                stroke-linejoin="round"
+        <nav aria-label="Breadcrumb" className="flex items-center gap-3 p-4 text-sm">
+          <Link to="/" aria-label="Home" className="text-[#475467] hover:text-brand-700">
+            <svg width={20} height={20} viewBox="0 0 20 20" fill="none" aria-hidden>
+              <path d="M6.667 14.167h6.666M9.181 2.303 3.53 6.7c-.378.294-.567.44-.703.624a1.667 1.667 0 0 0-.265.542C2.5 8.086 2.5 8.326 2.5 8.804v6.03c0 .933 0 1.4.182 1.756.16.314.414.569.728.729.357.181.823.181 1.757.181h9.666c.934 0 1.4 0 1.757-.181.314-.16.569-.415.728-.729.182-.356.182-.823.182-1.756v-6.03c0-.478 0-.718-.062-.938a1.666 1.666 0 0 0-.265-.542c-.136-.184-.325-.33-.703-.624L10.82 2.303c-.293-.227-.44-.341-.6-.385a.833.833 0 0 0-.437 0c-.162.044-.308.158-.6.385Z" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+          <span className="text-[#D0D5DD]" aria-hidden>›</span>
+          <span className="font-medium text-[#475467]">Account</span>
+          <span className="text-[#D0D5DD]" aria-hidden>›</span>
+          <span aria-current="page" className="font-semibold text-brand-700">Personal Info</span>
+        </nav>
+        <div className="flex items-center gap-1 h-[72px] p-4">
+          <img src={gear} alt="" />
+          <h1 className="text-2xl font-semibold text-black">Account</h1>
+        </div>
+
+        <div className="flex">
+          <AccountLayout profileData={profileData} />
+          <form onSubmit={handleSubmit} noValidate className="xs:mx-0 flex-grow min-w-0 flex flex-col gap-8 py-4">
+            <SectionTitle icon={<FileIcon />}>Basic Details</SectionTitle>
+
+            <ConnectedAccounts
+              email={profileData?.email ?? ''}
+              methods={methods}
+              failed={methodsFailed}
+              onRetry={loadMethods}
+              onChange={setMethods}
+              onSetPassword={() => {
+                passwordRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                passwordRef.current?.querySelector('input')?.focus({ preventScroll: true });
+              }}
             />
-          </svg>
-          <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-3">
-            <svg
-                width={16}
-                height={16}
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="flex-grow-0 flex-shrink-0 w-4 h-4 relative"
-                preserveAspectRatio="xMidYMid meet"
-            >
-              <path
-                  d="M6 12L10 8L6 4"
-                  stroke="#D0D5DD"
-                  stroke-width="1.33333"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-              />
-            </svg>
-            <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative">
-              <p className="flex-grow-0 flex-shrink-0 text-sm font-medium text-left text-[#475467]">
-                Account
-              </p>
-            </div>
-          </div>
-          <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-3">
-            <svg
-                width={16}
-                height={16}
-                viewBox="0 0 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="flex-grow-0 flex-shrink-0 w-4 h-4 relative"
-                preserveAspectRatio="xMidYMid meet"
-            >
-              <path
-                  d="M6 12L10 8L6 4"
-                  stroke="#D0D5DD"
-                  stroke-width="1.33333"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-              />
-            </svg>
-            <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative pr-4">
-              <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-[#870064]">
-                Personal Info
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className=" flex justify-between items-center self-stretch flex-grow-0 flex-shrink-0 h-[72px] p-4 bg-white">
-          <div className="flex justify-center items-start flex-grow-0 flex-shrink-0 relative gap-1">
-            <img src={gear} />
-            <p className="flex-grow-0 flex-shrink-0 text-2xl font-semibold text-center text-black">
-              Account
-            </p>
-          </div>
-        </div>
-        <div className=" flex">
-          <AccountLayout  profileData={ profileData}/>
-      <div className=" xs:mx-4 justify-center items-start flex-grow relative gap-12">
-        <div className="flex flex-col justify-center items-start self-stretch flex-grow-0 flex-shrink-0 gap-8 py-4">
-          <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 bg-white">
-            <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-2">
-              <img src={detail} alt="detail" />
 
-              <p className="flex-grow-0 flex-shrink-0 text-lg font-semibold text-left text-black">
-                Basic Details
-              </p>
-            </div>
-          </div>
-
-          <div className="  gap-10 py-2">
-            <div className=" flex flex-col justify-center items-start flex-grow relative gap-4">
-              <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-center text-black">
-                Sign in with:
-              </p>
-              <div className="grid grid-cols-2 2xl:flex xl:flex  gap-2">
-                <img src={social} alt="social" />
-                <img src={social2} alt="social" />
-                <img src={social3} alt="social" />
-                <img src={social4} alt="social" />
+            <div className="flex flex-col gap-4">
+              <div className={ROW}>
+                <Input id="first_name" label="First Name" value={form.first_name} onChange={set('first_name')} error={errors.first_name} autoComplete="given-name" />
+                <Input id="last_name" label="Last Name" value={form.last_name} onChange={set('last_name')} error={errors.last_name} autoComplete="family-name" />
+              </div>
+              <div className={ROW}>
+                <FieldShell id="birthday" label="Birthday" error={errors.birthday}>
+                  <DatePickerDemo id="birthday" value={form.birthday} onChange={set('birthday')} />
+                </FieldShell>
+                <Input id="phone_number" label="Phone Number" type="tel" value={form.phone_number} onChange={set('phone_number')} error={errors.phone_number} autoComplete="tel" placeholder="e.g. 0712 345 678" />
+              </div>
+              <div className={ROW}>
+                <Input id="email" label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
+                <FieldShell id="gender" label="Gender" error={errors.gender}>
+                  <SelectDemo id="gender" value={form.gender} onChange={set('gender')} />
+                </FieldShell>
               </div>
             </div>
-          </div>
 
-          <div ref={formRef}  className="">
-          <div className="sm:my-2 my-4 flex  md:flex-wrap sm:flex-wrap xs:flex-col sm:flex-col md:flex-col   gap-4 ">
-            <div className="2xl:w-[416px] xl:w-[350px] lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-            <TextInput label="First Name" placeholder="First Name" type="text" value={firstName} onChange={handleFirstNameChange}/>
+            <SectionTitle icon={<PinIcon />}>Address</SectionTitle>
+            <div className="flex flex-col gap-4">
+              <div className={ROW}>
+                <Input id="apartment_details" label="Apartment Details" value={form.apartment_details} onChange={set('apartment_details')} error={errors.apartment_details} autoComplete="address-line2" placeholder="Apartment, suite, floor" />
+                <Input id="street_address" label="Street Address" value={form.street_address} onChange={set('street_address')} error={errors.street_address} autoComplete="address-line1" />
+              </div>
+              <div className={ROW}>
+                <Input id="country" label="Country" value={form.country} onChange={set('country')} error={errors.country} autoComplete="country-name" />
+                <Input id="city" label="City/Town" value={form.city} onChange={set('city')} error={errors.city} autoComplete="address-level2" />
+              </div>
+              <div className={ROW}>
+                <Input id="postal_code" label="Postal code" value={form.postal_code} onChange={set('postal_code')} error={errors.postal_code} autoComplete="postal-code" />
+              </div>
             </div>
-            <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-              <TextInput label="Last Name" placeholder="Last Name" type="text" value={lastName} onChange={handleLastNameChange}/>
-            </div>
-          </div>
-          <div className="sm:my-2 my-4 flex  md:flex-wrap sm:flex-wrap xs:flex-col sm:flex-col md:flex-col   gap-4 ">
-            <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-              <label className="flex-grow-0  flex-shrink-0 text-xs font-medium text-left text-[#344054]">Birthday</label>
-              <DatePickerDemo handleBirthdayChange={handleBirthdayChange} birthday={birthday} setBirthday={setBirthday}/>
-            </div>
-            <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-              <TextInput label="Phone Number" placeholder="Phone Number" type="text" value={phoneNumber} onChange={handlePhoneNumberChange} />
-            </div>
-          </div>
-          <div className="sm:my-2 my-4 flex  md:flex-wrap sm:flex-wrap xs:flex-col sm:flex-col md:flex-col   gap-4 ">
-            <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-              <TextInput label="Email" placeholder="Email" type="email"  value={email} onChange={handleEmailChange}/>
-            </div>
-            <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-              <label className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#344054]">Gender</label>
-               <SelectDemo gender={gender} handleGenderChange={handleGenderChange} setGender={setGender}/>
-            </div>
-          </div>
 
-            <div >
-        <div className="flex flex-col justify-start items-start self-stretch flex-grow-0 flex-shrink-0 gap-8 py-4">
-          <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 bg-white">
-            <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-2">
-              <img src={address} alt="address" />
-              <p className="flex-grow-0 flex-shrink-0 text-lg font-semibold text-left text-black">Address</p>
-            </div>
-          </div>
-          <div className="sm:my-2 flex md:flex-wrap sm:flex-wrap xs:flex-col sm:flex-col md:flex-col gap-4">
-            <TextInput label="Apartment Details" placeholder="Apartment Details" type="text" value={apartmentDetails} onChange={handleApartmentDetailsChange}/>
-            <TextInput label="Street Address" placeholder="Street Address" type="text" value={streetAddress} onChange={handleStreetAddressChange}/>
-          </div>
-          <div className="sm:my-2 flex  md:flex-wrap sm:flex-wrap xs:flex-col sm:flex-col md:flex-col  gap-4 ">  <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-            <TextInput label="Country" placeholder="Country" type="text" value={country} onChange={handleCountryChange}/>
-          </div>
-            <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-              <TextInput label="City/Town" placeholder="City/Town" type="text" value={city} onChange={handleCityChange}/>
-            </div>
-          </div>
-          <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-            <TextInput label="Postal code" placeholder="Postal code" type="text" value={postalCode} onChange={handlePostalCodeChange}/>
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-start items-start self-stretch flex-grow-0 flex-shrink-0 gap-8 py-4">
-          <div className="flex flex-col justify-start items-start self-stretch flex-grow-0 flex-shrink-0 gap-2">
-            <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 bg-white">
-              <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-2">
-                <svg
-                  width={24}
-                  height={24}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="flex-grow-0 flex-shrink-0 w-6 h-6 relative"
-                  preserveAspectRatio="xMidYMid meet"
-                >
-                  <path
-                    d="M22 11V8.2C22 7.0799 22 6.51984 21.782 6.09202C21.5903 5.71569 21.2843 5.40973 20.908 5.21799C20.4802 5 19.9201 5 18.8 5H5.2C4.0799 5 3.51984 5 3.09202 5.21799C2.71569 5.40973 2.40973 5.71569 2.21799 6.09202C2 6.51984 2 7.0799 2 8.2V11.8C2 12.9201 2 13.4802 2.21799 13.908C2.40973 14.2843 2.71569 14.5903 3.09202 14.782C3.51984 15 4.0799 15 5.2 15H11M12 10H12.005M17 10H17.005M7 10H7.005M19.25 17V15.25C19.25 14.2835 18.4665 13.5 17.5 13.5C16.5335 13.5 15.75 14.2835 15.75 15.25V17M12.25 10C12.25 10.1381 12.1381 10.25 12 10.25C11.8619 10.25 11.75 10.1381 11.75 10C11.75 9.86193 11.8619 9.75 12 9.75C12.1381 9.75 12.25 9.86193 12.25 10ZM17.25 10C17.25 10.1381 17.1381 10.25 17 10.25C16.8619 10.25 16.75 10.1381 16.75 10C16.75 9.86193 16.8619 9.75 17 9.75C17.1381 9.75 17.25 9.86193 17.25 10ZM7.25 10C7.25 10.1381 7.13807 10.25 7 10.25C6.86193 10.25 6.75 10.1381 6.75 10C6.75 9.86193 6.86193 9.75 7 9.75C7.13807 9.75 7.25 9.86193 7.25 10ZM15.6 21H19.4C19.9601 21 20.2401 21 20.454 20.891C20.6422 20.7951 20.7951 20.6422 20.891 20.454C21 20.2401 21 19.9601 21 19.4V18.6C21 18.0399 21 17.7599 20.891 17.546C20.7951 17.3578 20.6422 17.2049 20.454 17.109C20.2401 17 19.9601 17 19.4 17H15.6C15.0399 17 14.7599 17 14.546 17.109C14.3578 17.2049 14.2049 17.3578 14.109 17.546C14 17.7599 14 18.0399 14 18.6V19.4C14 19.9601 14 20.2401 14.109 20.454C14.2049 20.6422 14.3578 20.7951 14.546 20.891C14.7599 21 15.0399 21 15.6 21Z"
-                    stroke="#870064"
-                    stroke-width={2}
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
+            <div ref={passwordRef} className="flex flex-col gap-4">
+              <SectionTitle icon={
+                <svg width={24} height={24} viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path d="M22 11V8.2c0-1.12 0-1.68-.218-2.108a2 2 0 0 0-.874-.874C20.48 5 19.92 5 18.8 5H5.2c-1.12 0-1.68 0-2.108.218a2 2 0 0 0-.874.874C2 6.52 2 7.08 2 8.2v3.6c0 1.12 0 1.68.218 2.108a2 2 0 0 0 .874.874C3.52 15 4.08 15 5.2 15H11m1-5h.005M17 10h.005M7 10h.005M19.25 17v-1.75a1.75 1.75 0 1 0-3.5 0V17m-3.5-7a.25.25 0 1 1-.5 0 .25.25 0 0 1 .5 0Zm5 0a.25.25 0 1 1-.5 0 .25.25 0 0 1 .5 0Zm-10 0a.25.25 0 1 1-.5 0 .25.25 0 0 1 .5 0Zm8.35 11h3.8c.56 0 .84 0 1.054-.109a1 1 0 0 0 .437-.437C21 20.24 21 19.96 21 19.4v-.8c0-.56 0-.84-.109-1.054a1 1 0 0 0-.437-.437C20.24 17 19.96 17 19.4 17h-3.8c-.56 0-.84 0-1.054.109a1 1 0 0 0-.437.437C14 17.76 14 18.04 14 18.6v.8c0 .56 0 .84.109 1.054a1 1 0 0 0 .437.437C14.76 21 15.04 21 15.6 21Z" stroke="#1D4ED8" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <p className="flex-grow-0 flex-shrink-0 text-lg font-semibold text-left text-black">
-                  Password
-                </p>
+              }>
+                {hasPassword ? 'Password' : 'Set a password'}
+              </SectionTitle>
+              <p className="-mt-2 text-sm text-[#475467]">
+                {hasPassword
+                  ? 'Leave these empty to keep your current password. Changing it signs you out on your other devices.'
+                  : 'You signed up with a social account. Add a password to also sign in with your email.'}
+              </p>
+              <div className={ROW}>
+                {hasPassword && (
+                  <PasswordInput id="old_password" label="Current Password" value={oldPassword} onChange={(v) => { setOldPassword(v); setErrors((p) => ({ ...p, old_password: undefined })); }} error={errors.old_password} autoComplete="current-password" />
+                )}
+                <PasswordInput id="new_password" label="New Password" value={newPassword} onChange={(v) => { setNewPassword(v); setErrors((p) => ({ ...p, new_password: undefined })); }} error={errors.new_password} autoComplete="new-password" />
               </div>
-            </div>
-          </div>
-          <div className="sm:my-2 flex  md:flex-wrap sm:flex-wrap xs:flex-col sm:flex-col md:flex-col  gap-4 ">
-            <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-              <label className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#344054]">Old Password</label>
-              <div className="relative w-full">
-                <input
-                  className="put appearance-none w-full border border-[#d0d5dd] rounded-md py-2 px-3 text-black pr-8 focus:outline-none"
-                  type={oldType}
-                  name="Old Password"
-                  placeholder="Enter Old Password"
-                  value={oldPassword}
-                  onChange={(e) => setOldPassword(e.target.value)}
-                  autoComplete="current-password"
-                />
-                <span className="absolute top-1/2 transform -translate-y-1/2 right-2 cursor-pointer" onClick={handleToggleOld}>
-               <img src={oldIcon} alt="icon" />
-                </span>
+              <div className={ROW}>
+                <PasswordInput id="confirm_password" label="Confirm Password" value={confirmPassword} onChange={(v) => { setConfirmPassword(v); setErrors((p) => ({ ...p, confirm_password: undefined })); }} error={errors.confirm_password} autoComplete="new-password" />
               </div>
             </div>
 
-            <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-              <label className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#344054]">New Password</label>
-              <div className="relative w-full">
-                <input
-                  className="put appearance-none w-full border border-[#d0d5dd] rounded-md py-2 px-3 text-black pr-8 focus:outline-none"
-                  type={type}
-                  name="New Password"
-                  placeholder=" New Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                />
-                <span className="absolute top-1/2 transform -translate-y-1/2 right-2 cursor-pointer" onClick={handleToggle}>
-                  <img src={icon} alt="icon" />
-                </span>
-              </div>
+            <div className="flex justify-end items-center gap-3 py-6 border-t border-[#eaecf0]">
+              {dirty && (
+                <button
+                  type="button"
+                  onClick={discard}
+                  disabled={saving}
+                  className="px-5 py-3 rounded-lg bg-white border border-[#d0d5dd] text-[#344054] text-base font-semibold hover:bg-[#f9fafb] disabled:opacity-50"
+                >
+                  Discard
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={!dirty || saving}
+                className="flex justify-center items-center gap-2 px-5 py-3 rounded-lg bg-brand-800 hover:bg-brand-700 text-white text-base font-semibold 2xl:w-[336px] xl:w-[336px] min-w-[160px] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg width={20} height={20} viewBox="0 0 21 20" fill="none" aria-hidden>
+                  <path d="M6.333 2.5v2.833c0 .467 0 .7.091.879a.833.833 0 0 0 .364.364c.179.09.412.09.879.09h5.666c.467 0 .7 0 .879-.09a.833.833 0 0 0 .364-.364c.09-.179.09-.412.09-.879v-2M14.667 17.5v-5.333c0-.467 0-.7-.091-.879a.833.833 0 0 0-.364-.364c-.179-.09-.412-.09-.879-.09H7.667c-.467 0-.7 0-.879.09a.833.833 0 0 0-.364.364c-.09.179-.09.412-.09.879V17.5M18 7.771V13.5c0 1.4 0 2.1-.273 2.635a2.5 2.5 0 0 1-1.092 1.093C16.1 17.5 15.4 17.5 14 17.5H7c-1.4 0-2.1 0-2.635-.272a2.5 2.5 0 0 1-1.093-1.093C3 15.6 3 14.9 3 13.5v-7c0-1.4 0-2.1.272-2.635a2.5 2.5 0 0 1 1.093-1.093C4.9 2.5 5.6 2.5 7 2.5h5.729c.407 0 .611 0 .803.046.17.041.333.108.482.2.168.103.312.247.6.535l2.605 2.605c.288.288.432.432.535.6.092.15.159.312.2.482.046.192.046.396.046.803Z" stroke="white" strokeWidth="1.667" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {saving ? 'Saving…' : 'Save Changes'}
+              </button>
             </div>
-          </div>
-          <div className="2xl:w-[416px] xl:w-[350px]  lg:w-[250px] md:w-[350px] sm:w-[336px] xs:w-[336px] flex flex-col gap-1.5">
-            <label className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#344054]">Confirm Password</label>
-            <div className="relative w-full">
-              <input
-                className="put w-full  border border-[#d0d5dd] rounded-md py-2 px-3 text-black pr-8 focus:outline-none"
-                type={confirmType}
-                name="Confirm Password"
-                placeholder=" Confirm Password"
-                value={confirmPassword}
-                onChange={(e) => setConfirm(e.target.value)}
-                autoComplete="current-password"
-              />
-              <span className="absolute top-1/2 transform -translate-y-1/2 right-2 cursor-pointer" onClick={handleToggleConfirm}>
-                <img src={confirmIcon} alt="icon" />
-              </span>
-            </div>
-          </div>
+          </form>
         </div>
-        <div className="flex justify-end items-center self-stretch flex-grow-0 flex-shrink-0 gap-1 py-6 bg-white border-t border-r-0 border-b-0 border-l-0 border-[#eaecf0] ">
-          <button
-              onClick={handleUpdateProfile}
-              className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-5 py-3 rounded-lg bg-[#66004b] border-0 border-[#66004b] 2xl:w-[336px] xl:w-[336px] min-w-[160px]"
-            style={{ boxShadow: "0px 1px 2px 0 rgba(16,24,40,0.05)" }}
-          >
-            <svg
-              width={21}
-              height={20}
-              viewBox="0 0 21 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="flex-grow-0 flex-shrink-0 w-5 h-5 relative"
-              preserveAspectRatio="xMidYMid meet"
-            >
-              <path
-                d="M6.33333 2.5V5.33333C6.33333 5.80004 6.33333 6.0334 6.42416 6.21166C6.50406 6.36846 6.63154 6.49594 6.78834 6.57584C6.9666 6.66667 7.19996 6.66667 7.66667 6.66667H13.3333C13.8 6.66667 14.0334 6.66667 14.2117 6.57584C14.3685 6.49594 14.4959 6.36846 14.5758 6.21166C14.6667 6.0334 14.6667 5.80004 14.6667 5.33333V3.33333M14.6667 17.5V12.1667C14.6667 11.7 14.6667 11.4666 14.5758 11.2883C14.4959 11.1315 14.3685 11.0041 14.2117 10.9242C14.0334 10.8333 13.8 10.8333 13.3333 10.8333H7.66667C7.19996 10.8333 6.9666 10.8333 6.78834 10.9242C6.63154 11.0041 6.50406 11.1315 6.42416 11.2883C6.33333 11.4666 6.33333 11.7 6.33333 12.1667V17.5M18 7.77124V13.5C18 14.9001 18 15.6002 17.7275 16.135C17.4878 16.6054 17.1054 16.9878 16.635 17.2275C16.1002 17.5 15.4001 17.5 14 17.5H7C5.59987 17.5 4.8998 17.5 4.36502 17.2275C3.89462 16.9878 3.51217 16.6054 3.27248 16.135C3 15.6002 3 14.9001 3 13.5V6.5C3 5.09987 3 4.3998 3.27248 3.86502C3.51217 3.39462 3.89462 3.01217 4.36502 2.77248C4.8998 2.5 5.59987 2.5 7 2.5H12.7288C13.1364 2.5 13.3402 2.5 13.5321 2.54605C13.7021 2.58688 13.8647 2.65422 14.0138 2.7456C14.182 2.84867 14.3261 2.9928 14.6144 3.28105L17.219 5.88562C17.5072 6.17387 17.6513 6.318 17.7544 6.48619C17.8458 6.63531 17.9131 6.79789 17.9539 6.96795C18 7.15976 18 7.36358 18 7.77124Z"
-                stroke="white"
-                stroke-width="1.66667"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-white">
-              Save Changes
-            </p>
-          </button>
-        </div>
-        </div>
-
-          </div>
-
-        </div>
-        </div>
-        </div>
-        </div>
-      <Footer/>
+      </div>
+      <Footer />
     </>
-
-    );
+  );
 }
 
 export default AccountDetails

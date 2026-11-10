@@ -1,127 +1,76 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import voucher from '../assets/Catalog/log-out-01.svg'
-import {useState} from "react";
-import {useDispatch, } from "react-redux";
-import {useNavigate} from "react-router-dom";
-import {signOutAsyc} from "../store/reducers/auth.reducer.ts";
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { signOutAsyc } from '../store/reducers/auth.reducer.ts';
+import { toast } from './common/toast';
 
-const Popover = () => {
-
-
-    // const token = useSelector((state:any) => state.auth?.jwt);
-    const [, setLoading] = useState(false);
+/**
+ * "Log out?" confirmation. Controlled from outside so it isn't unmounted when
+ * the profile dropdown that opens it closes.
+ */
+const LogoutDialog = ({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) => {
+    const [busy, setBusy] = useState(false);
     const dispatch = useDispatch();
-    const navigate = useNavigate()
+    const navigate = useNavigate();
 
     const handleSignOut = async () => {
+        setBusy(true);
         try {
             await dispatch(signOutAsyc() as any);
-            navigate("/login");
-
+            onOpenChange(false);
+            toast('You’ve been signed out');
+            navigate('/');
         } catch (error) {
-            console.log("Error Sign Up Form:", error);
+            console.log('Sign out failed:', error);
+            toast('Couldn’t sign you out — please try again');
         } finally {
-            setLoading(false);
+            setBusy(false);
         }
-    }
+    };
 
     return (
-
-
-        <Dialog.Root>
-            <Dialog.Trigger asChild>
-                <div
-                    className="group gap-2 p-4 data-[highlighted]:bg-[#FFF0FB]  text-[13px] leading-none text-sm font-medium text-left text-[#344054] flex items-center relative pl-[10px] select-none outline-none data-[disabled]:text-mauve8 data-[disabled]:pointer-events-none rounded-xl hover:bg-[#FFF0FB] hover:text-[] hover:text-[#66004B]">
-                    <img src={voucher} alt="check icon"/>
-                    Log Out
-                </div>
-            </Dialog.Trigger>
+        <Dialog.Root open={open} onOpenChange={onOpenChange}>
             <Dialog.Portal>
-                <Dialog.Overlay
-                    style={{
-                        boxShadow: '0px 0px 0px 4px #FEE4E2',
-                        backgroundColor: 'rgba(0, 0, 0, 0.30)',
-                    }}
-                    className="bg-blackA9 data-[state=open]:animate-overlayShow fixed inset-0 "/>
-                <Dialog.Content
-                    style={{
-                        boxShadow: '0px 0px 0px 4px #FEE4E2',
-                    }}
-                    className="max-w-[544px]  data-[state=open]:animate-contentShow fixed top-[50%] left-[50%] max-h-[85vh] w-[90vw] translate-x-[-50%] translate-y-[-50%] rounded-xl bg-white p-[25px] shadow-[hsl(206_22%_7%_/_35%)_0px_10px_38px_-10px,_hsl(206_22%_7%_/_20%)_0px_10px_20px_-15px] focus:outline-none">
-                    <div className="flex flex-row">
-                        <svg
-                            width="56"
-                            height="56"
-                            viewBox="0 0 56 56"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="flex-grow-0 flex-shrink-0 w-12 h-12 relative"
-                            preserveAspectRatio="xMidYMid meet"
-                        >
-                            <rect x="4" y="4" width="48" height="48" rx="24" fill="#FEE4E2"></rect>
-                            <path
-                                d="M32 33L37 28M37 28L32 23M37 28H25M25 19H23.8C22.1198 19 21.2798 19 20.638 19.327C20.0735 19.6146 19.6146 20.0735 19.327 20.638C19 21.2798 19 22.1198 19 23.8V32.2C19 33.8802 19 34.7202 19.327 35.362C19.6146 35.9265 20.0735 36.3854 20.638 36.673C21.2798 37 22.1198 37 23.8 37H25"
-                                stroke="#D92D20"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            ></path>
-                            <rect x="4" y="4" width="48" height="48" rx="24" stroke="#FEF3F2" stroke-width="8"></rect>
-                        </svg>
-
-                        <div className="mx-3 flex flex-col justify-start items-start flex-grow relative gap-1">
-                            <Dialog.Title
-                                className="self-stretch flex-grow-0 flex-shrink-0  text-lg font-semibold text-left text-[#101828]">
-                                Log Out
-                            </Dialog.Title>
-                            <Dialog.Description
-                                className="self-stretch flex-grow-0 flex-shrink-0 text-sm text-left text-[#475467]">
-                                Sign out and continue browsing our catalogue as a guest.
+                <Dialog.Overlay className="fixed inset-0 z-[60] bg-black/30 data-[state=open]:animate-overlayShow" />
+                <Dialog.Content className="fixed z-[61] top-1/2 left-1/2 w-[90vw] max-w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-6 shadow-[0px_20px_24px_-4px_rgba(16,24,40,0.08),0px_8px_8px_-4px_rgba(16,24,40,0.03)] focus:outline-none data-[state=open]:animate-contentShow">
+                    <div className="flex gap-4">
+                        <span className="flex shrink-0 items-center justify-center w-12 h-12 rounded-full bg-[#FEE4E2] ring-8 ring-[#FEF3F2]" aria-hidden>
+                            <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
+                                <path d="M16 17l5-5m0 0-5-5m5 5H9m0-9H7.8c-1.68 0-2.52 0-3.162.327a3 3 0 0 0-1.311 1.311C3 5.28 3 6.12 3 7.8v8.4c0 1.68 0 2.52.327 3.162a3 3 0 0 0 1.311 1.311C5.28 21 6.12 21 7.8 21H9" stroke="#D92D20" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </span>
+                        <div className="flex flex-col gap-1">
+                            <Dialog.Title className="text-lg font-semibold text-[#101828]">Log out?</Dialog.Title>
+                            <Dialog.Description className="text-sm text-[#475467]">
+                                Sign out and continue browsing our catalogue as a guest. Your cart and wishlist stay on this device.
                             </Dialog.Description>
                         </div>
                     </div>
-
-
-                    <div
-                        className="self-stretch  flex-shrink-0  pl-[88px] pr-6 mt-8  flex justify-end items-center flex-grow gap-3">
+                    <div className="mt-6 flex justify-end gap-3">
                         <Dialog.Close asChild>
-                            <div
-                                className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-white border border-[#d0d5dd]"
-                                style={{boxShadow: '0px 1px 2px 0 rgba(16,24,40,0.05)',}}
-                            >
-                                <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-[#344054]">
-                                    Cancel
-                                </p>
-                            </div>
+                            <button type="button" className="px-4 py-2.5 rounded-lg border border-[#d0d5dd] bg-white text-sm font-semibold text-[#344054] hover:bg-[#f9fafb]">
+                                Cancel
+                            </button>
                         </Dialog.Close>
-
-                        <div
-                            onClick={handleSignOut}
-                            className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative overflow-hidden gap-2 px-[18px] py-2.5 rounded-lg bg-white border border-[#fda29b]"
-                            style={{boxShadow: '0px 1px 2px 0 rgba(16,24,40,0.05)',}}
-                        >
-                            <p className="flex-grow-0 flex-shrink-0 text-base font-semibold text-left text-[#b42318]">
-                                Log Out
-                            </p>
-                        </div>
-                    </div>
-
-                    <Dialog.Close asChild>
                         <button
-                            className="absolute top-[24px] right-[22px] inline-flex outline-none h-[25px] w-[25px] appearance-none  focus:outline-none items-center justify-center rounded-full "
-                            aria-label="Close"
+                            type="button"
+                            onClick={handleSignOut}
+                            disabled={busy}
+                            className="px-4 py-2.5 rounded-lg bg-[#D92D20] text-sm font-semibold text-white hover:bg-[#B42318] disabled:opacity-60"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                 fill="none">
-                                <path d="M18 6L6 18M6 6L18 18" stroke="#667085" stroke-width="2" stroke-linecap="round"
-                                      stroke-linejoin="round"/>
-                            </svg>
+                            {busy ? 'Signing out…' : 'Log out'}
+                        </button>
+                    </div>
+                    <Dialog.Close asChild>
+                        <button type="button" aria-label="Close" className="absolute top-4 right-4 w-8 h-8 inline-flex items-center justify-center rounded-md text-[#667085] hover:bg-[#f2f4f7]">
+                            <svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
                         </button>
                     </Dialog.Close>
                 </Dialog.Content>
             </Dialog.Portal>
         </Dialog.Root>
-    )
-}
+    );
+};
 
-export default Popover
+export default LogoutDialog;

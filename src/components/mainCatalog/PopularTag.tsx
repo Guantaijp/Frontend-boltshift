@@ -1,5 +1,5 @@
 import React from 'react'
-import bracets from '../../assets/populartags/bracets.svg';
+import bracelets from '../../assets/populartags/bracets.svg';
 import earing from '../../assets/populartags/earing.svg';
 import electronics from '../../assets/populartags/electronic.svg';
 import hoodie from '../../assets/populartags/hoodies.svg';
@@ -11,90 +11,43 @@ import tablets from '../../assets/populartags/tablets.svg';
 import watch from '../../assets/populartags/watches.svg';
 import waterbotte from '../../assets/populartags/waterbottler.svg';
 import tshirt from '../../assets/populartags/tshirts.svg';
-interface PopularTagProps {
-  id : number;
-    item : string;
-    image : string;
-}
+import { useCatalogFilters } from './filters';
 
-const popularTag: PopularTagProps[] = [
-    {
-        id: 1,
-        item: "Electronic",
-        image: electronics,
-    },
-    {
-        id: 2,
-        item: "Phone",
-        image: phone,
-    },
-    {
-        id: 3,
-        item: "Tablets",
-        image: tablets,
-    },
-    {
-        id: 4,
-        item: "T-shirt",
-        image: tshirt,
-    },
-    {
-        id: 5,
-        item: "Hoodie",
-        image: hoodie,
-    },
-    {
-        id: 6,
-        item: "Watch",
-        image: watch,
-        
-    },
-    {
-        id: 7,
-        item: "Mackbook",
-        image: mackbook,
-    },
-    {
-        id: 8,
-        item: "Eearing",
-        image: earing,
-    },
-    {
-        id: 9,
-        item: bracets,
-        image: keyboard,
-    },
-    {
-        id: 10,
-        item: "Watch",
-        image: watch,
-    },
-    {
-        id: 11,
-        item: "Lampshade",
-        image: lampshade,
-    },
-    {
-        id: 12,
-        item: "Waterbottle",
-        image: waterbotte,
-    }
-
-
+const popularTags: { tag: string; image: string }[] = [
+  { tag: 'Electronic', image: electronics },
+  { tag: 'Phone', image: phone },
+  { tag: 'Tablets', image: tablets },
+  { tag: 'T-shirt', image: tshirt },
+  { tag: 'Hoodie', image: hoodie },
+  { tag: 'Watch', image: watch },
+  { tag: 'Macbook', image: mackbook },
+  { tag: 'Earring', image: earing },
+  { tag: 'Bracelets', image: bracelets },
+  { tag: 'Keyboard', image: keyboard },
+  { tag: 'Lampshade', image: lampshade },
+  { tag: 'Waterbottle', image: waterbotte },
 ]
 
 const PopularTag: React.FC = () => {
+  const { filters, toggle } = useCatalogFilters()
   return (
-    <div>
-      <div className='flex flex-wrap  '>
-        {popularTag.map((item) => (
-          <div key={item.id} >
-              <img src={item.image} alt={item.item} className='mr-2 my-1'  />
-
-          </div>
-        ))}
-        </div>
-      
+    <div className="flex flex-wrap gap-2 px-2 py-2">
+      {popularTags.map(({ tag, image }) => {
+        const active = filters.tags.includes(tag)
+        return (
+          <button
+            key={tag}
+            type="button"
+            aria-pressed={active}
+            aria-label={tag}
+            title={tag}
+            onClick={() => toggle('tags', tag)}
+            className={`rounded-full outline-none transition ${active ? 'ring-2 ring-brand-700 ring-offset-1 bg-brand-50' : 'hover:ring-2 hover:ring-brand-200'} focus-visible:ring-4 focus-visible:ring-brand-100`}
+          >
+            <img src={image} alt="" className="block" />
+          </button>
+        )
+      })}
     </div>
   )
 }

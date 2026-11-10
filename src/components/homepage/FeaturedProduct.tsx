@@ -15,7 +15,7 @@ function FeaturedProduct() {
         <div
             style={{
                 width: 'fit-content',
-                maxWidth: '1248px',
+                maxWidth: '100%',
             }}
             className="px-4 justify-between my-8 flex gap-3 xl:flex lg:flex md:flex-col sm:flex-col xs:flex-col" >
             <div

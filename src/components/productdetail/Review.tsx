@@ -141,14 +141,14 @@ const Review: React.FC = () => {
       <>
         <div className=" max-w-[1216px] flex flex-col justify-start items-start self-stretch flex-grow-0 flex-shrink-0 overflow-hidden gap-5 px-10 py-12 rounded-xl bg-gradient-to-b from-gray-50 to-[#edf0f3] border border-white">
           <div className="flex justify-start items-start self-stretch flex-grow-0 flex-shrink-0 relative overflow-hidden gap-1">
-            <p className="flex-grow-0 flex-shrink-0 text-2xl font-semibold text-center text-[#66004b]">
+            <p className="flex-grow-0 flex-shrink-0 text-2xl font-semibold text-center text-brand-800">
               Reviews
             </p>
           </div>
           <div className="flex flex-wrap justify-start items-center self-stretch flex-grow-0 flex-shrink-0 gap-4">
             <div className="flex flex-col justify-start items-start flex-grow-0 flex-shrink-0 overflow-hidden gap-4 pr-8 py-4">
               <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 relative gap-2">
-                <p className="flex-grow-0 flex-shrink-0 text-6xl font-bold text-center text-[#66004b]">
+                <p className="flex-grow-0 flex-shrink-0 text-6xl font-bold text-center text-brand-800">
                   4.1
                 </p>
                 <div className="flex flex-col justify-start items-start flex-grow-0 flex-shrink-0 gap-2">
@@ -156,7 +156,7 @@ const Review: React.FC = () => {
                     {/*<Rate  className='text-[#FDB022]' disabled defaultValue={4} />*/}
                   </div>
                   <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-2.5 px-1">
-                    <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-[#66004b]">
+                    <p className="flex-grow-0 flex-shrink-0 text-sm font-semibold text-left text-brand-800">
                       123.46k reviews
                     </p>
                   </div>
@@ -169,7 +169,7 @@ const Review: React.FC = () => {
               <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 gap-2">
                 <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 pr-4">
                   <div className="flex justify-center items-center flex-grow-0 flex-shrink-0 relative gap-2 px-1">
-                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-[#66004b]">
+                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-brand-800">
                       5
                     </p>
                   </div>
@@ -177,16 +177,16 @@ const Review: React.FC = () => {
                     <img src={star} alt=""  />
                   </div>
                 </div>
-                <div className="w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-[#ffb8ec]">
-                  <div className="bg-[#870064] h-1 rounded-full" style={{ width: 40 }}></div>
+                <div className="w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-brand-200">
+                  <div className="bg-brand-700 h-1 rounded-full" style={{ width: 40 }}></div>
                 </div>
-                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-[#870064]">12k
+                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-brand-700">12k
                 </p>
               </div>
               <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 gap-2">
                 <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 pr-4">
                   <div className="flex justify-center items-center flex-grow-0 flex-shrink-0  relative gap-2 px-1">
-                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-[#66004b]">
+                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-brand-800">
                       4
                     </p>
                   </div>
@@ -194,16 +194,16 @@ const Review: React.FC = () => {
                     <img src={star} alt=""  />
                   </div>
                 </div>
-                <div className="border w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-[#ffb8ec]">
-                  <div className="bg-[#870064] h-1 rounded-full" style={{ width: 40 }}></div>
+                <div className="border w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-brand-200">
+                  <div className="bg-brand-700 h-1 rounded-full" style={{ width: 40 }}></div>
                 </div>
-                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-[#870064]">12k
+                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-brand-700">12k
                 </p>
               </div>
               <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 gap-2">
                 <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 pr-4">
                   <div className="flex justify-center items-center flex-grow-0 flex-shrink-0  relative gap-2 px-1">
-                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-[#66004b]">
+                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-brand-800">
                       3
                     </p>
                   </div>
@@ -211,16 +211,16 @@ const Review: React.FC = () => {
                     <img src={star} alt=""  />
                   </div>
                 </div>
-                <div className="border w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-[#ffb8ec]">
-                  <div className="bg-[#870064] h-1 rounded-full" style={{ width: 60 }}></div>
+                <div className="border w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-brand-200">
+                  <div className="bg-brand-700 h-1 rounded-full" style={{ width: 60 }}></div>
                 </div>
-                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-[#870064]">2.3k
+                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-brand-700">2.3k
                 </p>
               </div>
               <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 gap-2">
                 <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 pr-4">
                   <div className="flex justify-center items-center flex-grow-0 flex-shrink-0  relative gap-2 px-1">
-                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-[#66004b]">
+                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-brand-800">
                       2
                     </p>
                   </div>
@@ -229,17 +229,17 @@ const Review: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-[#ffb8ec]">
-                  <div className="bg-[#870064] h-1 rounded-full" style={{ width: 40 }}></div>
+                <div className="w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-brand-200">
+                  <div className="bg-brand-700 h-1 rounded-full" style={{ width: 40 }}></div>
                 </div>
-                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-[#870064]">2.1k
+                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-brand-700">2.1k
                 </p>
 
               </div>
               <div className="flex justify-start items-center self-stretch flex-grow-0 flex-shrink-0 gap-2">
                 <div className="flex justify-start items-center flex-grow-0 flex-shrink-0 pr-4">
                   <div className="flex justify-center items-center flex-grow-0 flex-shrink-0  relative gap-2 px-1.5">
-                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-[#66004b]">
+                    <p className="flex-grow-0 flex-shrink-0 text-base font-bold text-left text-brand-800">
                       1
                     </p>
                   </div>
@@ -247,10 +247,10 @@ const Review: React.FC = () => {
                     <img src={star} alt=""  />
                   </div>
                 </div>
-                <div className="border w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-[#ffb8ec]">
-                  <div className="bg-[#870064] h-1 rounded-full" style={{ width: 20 }}></div>
+                <div className="border w-[110px] justify-start items-start relative overlow-hidden rounded-lg bg-brand-200">
+                  <div className="bg-brand-700 h-1 rounded-full" style={{ width: 20 }}></div>
                 </div>
-                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-[#870064]">72
+                <p className="text-start flex-grow-0 flex-shrink-0 text-sm font-medium  text-brand-700">72
                 </p>
               </div>
             </div>

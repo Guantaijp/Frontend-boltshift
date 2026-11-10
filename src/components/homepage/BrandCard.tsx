@@ -7,6 +7,7 @@ import watch2 from '../../assets/brandwatch2.svg'
 import hoodie from '../../assets/brandhoodie.svg'
 import glasses from '../../assets/brandglasses.svg'
 import { useState } from 'react';
+import { currencySymbol } from '../../config/store';
 
 interface Brand {
     id: number;
@@ -73,7 +74,7 @@ const BrandCard: React.FC = () => {
 <>
     <div className="sm:mt-2 xs:mt-4 justify-center items-center max-w-[720px]  grid 2xl:grid-cols-2 xl:grid-cols-2 lg:grid-cols-2 md:grid-cols-2 md:my-2 sm:grid-cols-1 xs:grid-cols-1 2xs:grid-cols-1  gap-3">
   {brands.map((deal) => (
-      <div className="lg:min-w-[300px] max-w-[336px] h-[160px] myComponent hover:bg-gradient-to-r from-[#F6CEEC] to-[#D939cd] p-0.5 hover:rounded-2xl border border-[#eaecf0] rounded-xl">
+      <div className="lg:min-w-[300px] max-w-[336px] h-[160px] myComponent hover:bg-gradient-to-r from-brand-200 to-brand-500 p-0.5 hover:rounded-2xl border border-[#eaecf0] rounded-xl">
       <div className="flex w-full flex-row rounded-xl bg-white ">
   <div
       style={{
@@ -116,8 +117,8 @@ const BrandCard: React.FC = () => {
            </div>
         </div>
       <div className="flex justify-center items-start flex-grow-0 flex-shrink-0 relative">
-        <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-[#870064]">Kshs.</p>
-        <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-[#870064]">
+        <p className="flex-grow-0 flex-shrink-0 text-xs text-center text-brand-700">{currencySymbol()}</p>
+        <p className="flex-grow-0 flex-shrink-0 text-xs font-medium text-left text-brand-700">
         {deal.price}
         </p>
       </div>

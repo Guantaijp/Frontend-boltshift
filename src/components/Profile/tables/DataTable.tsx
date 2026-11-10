@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
     CaretSortIcon,
     ChevronDownIcon,
@@ -43,6 +44,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "../../../../@/components/ui/popover"
+import { formatMoney } from '../../../config/store';
 
 const data: Payment[] = [
     {
@@ -192,7 +194,7 @@ export const columns: ColumnDef<Payment>[] = [
                 checked={table.getIsAllPageRowsSelected()}
                 onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
                 aria-label="Select all"
-                className="border rounded-md border-[#D0D5DD] data-[state=checked]:bg-[#66004B] data-[state=checked]:border-[#66004B]"
+                className="border rounded-md border-[#D0D5DD] data-[state=checked]:bg-brand-800 data-[state=checked]:border-brand-800"
             />
         ),
         cell: ({ row }) => (
@@ -200,7 +202,7 @@ export const columns: ColumnDef<Payment>[] = [
                 checked={row.getIsSelected()}
                 onCheckedChange={(value) => row.toggleSelected(!!value)}
                 aria-label="Select row"
-                className="border rounded-md  border-[#D0D5DD] data-[state=checked]:bg-[#66004B] data-[state=checked]:border-[#66004B]"
+                className="border rounded-md  border-[#D0D5DD] data-[state=checked]:bg-brand-800 data-[state=checked]:border-brand-800"
             />
         ),
         enableSorting: false,
@@ -218,7 +220,7 @@ export const columns: ColumnDef<Payment>[] = [
             )
         },
         cell: ({ row }) => (
-            <div className="text-xs text-left text-[#0c111d">{row.getValue("orderNo")}</div>
+            <Link to={`/account/orders/${row.original.id}`} className="text-xs text-left font-semibold text-brand-700 hover:underline">{row.getValue("orderNo")}</Link>
         ),
     },
     {
@@ -249,10 +251,7 @@ export const columns: ColumnDef<Payment>[] = [
             const amount = parseFloat(row.getValue("amount"))
 
             // Format the amount as a dollar amount
-            const formatted = new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "Ksh",
-            }).format(amount)
+            const formatted = formatMoney(amount, 2)
 
             return <div className="text-xs text-left text-[#0c111d]">{formatted}</div>
         },
@@ -271,7 +270,7 @@ export const columns: ColumnDef<Payment>[] = [
         cell: ({ row }) => (
             <Badge variant="secondary" className={
                 row.getValue("status") === "pending" ? "bg-[#FFF4ED] text-[#E04F16]" :
-                    row.getValue("status") === "ongoing" ? "bg-[#FFF0FB] text-[#66004B]" :
+                    row.getValue("status") === "ongoing" ? "bg-brand-50 text-brand-800" :
                         row.getValue("status") === "completed" ? "bg-[#EDFCF2] text-[#099250]" :
                             row.getValue("status") === "returned" ? "bg-[#F9FAFB] text-[#475467]" :
                                 row.getValue("status") === "cancelled" ? "bg-[#FEF3F2] text-[#D92D20]" :
@@ -404,7 +403,7 @@ export function DataTable() {
                                 table.getColumn("orderNo")?.setFilterValue(event.target.value)
                             }
                             ref={inputRef}
-                            className="w-full put border border-top-[#d0d5dd] rounded-md py-2 pl-10 pr-3 text-black outline-none focus:ring-1 focus:ring-[#E67FCA] focus:shadow-[#F4EBFF] focus:shadow-[ 0px 24px 48px -12px rgba(16, 24, 40, 0.18)"
+                            className="w-full put border border-top-[#d0d5dd] rounded-md py-2 pl-10 pr-3 text-black outline-none focus:ring-1 focus:ring-brand-300 focus:shadow-brand-100 focus:shadow-[ 0px 24px 48px -12px rgba(16, 24, 40, 0.18)"
                             id="inputField"
                             type="text"
                             placeholder="Search orders"

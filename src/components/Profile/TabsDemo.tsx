@@ -18,20 +18,20 @@ const tabData:TabData = [
   {
     label: 'All',
     value: 'tab1',
-    color: '#1570EF',
+    color: 'rgb(var(--brand-600))',
     count: {
       number: 100,
-      colorbg: '#D1E9FF'
+      colorbg: 'rgb(var(--brand-100))'
     }
 
   },
   {
     label: 'Ongoing',
     value: 'tab2',
-    color: '#66004B',
+    color: 'rgb(var(--brand-800))',
     count: {
       number: 10,
-      colorbg: '#FFE0F7'
+      colorbg: 'rgb(var(--brand-100))'
 
     },
   },

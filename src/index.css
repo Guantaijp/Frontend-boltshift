@@ -6,3 +6,36 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * TallyShop theme tokens — change the site's colors here.
+ * Values are space-separated RGB channels so Tailwind opacity modifiers
+ * (e.g. bg-brand-700/50) keep working. Use as `bg-brand-700`, `text-accent-500`.
+ */
+:root {
+  /* Brand: deep trust blue — primary buttons, links, active states */
+  --brand-50: 239 246 255;   /* #EFF6FF */
+  --brand-100: 219 234 254;  /* #DBEAFE */
+  --brand-200: 191 219 254;  /* #BFDBFE */
+  --brand-300: 147 197 253;  /* #93C5FD */
+  --brand-400: 96 165 250;   /* #60A5FA */
+  --brand-500: 59 130 246;   /* #3B82F6 */
+  --brand-600: 37 99 235;    /* #2563EB */
+  --brand-700: 29 78 216;    /* #1D4ED8  primary */
+  --brand-800: 30 64 175;    /* #1E40AF  primary hover */
+  --brand-900: 30 58 138;    /* #1E3A8A */
+  --brand-950: 23 37 84;     /* #172554 */
+
+  /* Accent: deal orange — badges, sale tags, urgency */
+  --accent-50: 255 247 237;  /* #FFF7ED */
+  --accent-100: 255 237 213; /* #FFEDD5 */
+  --accent-200: 254 215 170; /* #FED7AA */
+  --accent-300: 253 186 116; /* #FDBA74 */
+  --accent-400: 251 146 60;  /* #FB923C */
+  --accent-500: 249 115 22;  /* #F97316 */
+  --accent-600: 234 88 12;   /* #EA580C */
+  --accent-700: 194 65 12;   /* #C2410C */
+  --accent-800: 154 52 18;   /* #9A3412 */
+  --accent-900: 124 45 18;   /* #7C2D12 */
+  --accent-950: 67 20 7;     /* #431407 */
+}

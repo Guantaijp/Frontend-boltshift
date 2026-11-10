@@ -5,6 +5,7 @@ import watch2 from '../assets/watchTrend2.svg'
 import Selected from '../assets/State=Selected.svg';
 import Default from '../assets/State=Default.svg';
 import { useState } from 'react';
+import { currencySymbol } from '../config/store';
 
 
 interface Trend {
@@ -64,7 +65,7 @@ const TrendingCard: React.FC = () => {
 
     <div className="justify-center items-center grid 2xl:grid-cols-4 xl:grid-cols-4  lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 xs:grid-cols-1 2xs:grid-cols-1  gap-2 my-8">
     {trends.map((deal) => (
-        <div className="myComponent hover:bg-gradient-to-r from-[#F6CEEC] to-[#D939cd] p-[2px]  hover:rounded-2xl border border-[#eaecf0] rounded-xl">
+        <div className="myComponent hover:bg-gradient-to-r from-brand-200 to-brand-500 p-[2px]  hover:rounded-2xl border border-[#eaecf0] rounded-xl">
         <div className=" flex flex-col justify-between items-center flex-grow-0 flex-shrink-0 relative overflow-hidden pb-3 rounded-xl bg-white ">
   <div className="self-stretch flex-grow-0 flex-shrink-0 h-60 relative overflow-hidden ">
     <div className="relative m-0 p-0">
@@ -95,8 +96,8 @@ const TrendingCard: React.FC = () => {
            </p>
       </div>
       <div className="flex justify-center items-start flex-grow-0 flex-shrink-0 relative">
-        <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-[#870064]">Kshs.</p>
-        <p className="flex-grow-0 flex-shrink-0 text-xl font-semibold text-center text-[#870064]">
+        <p className="flex-grow-0 flex-shrink-0 text-xl text-center text-brand-700">{currencySymbol()}</p>
+        <p className="flex-grow-0 flex-shrink-0 text-xl font-semibold text-center text-brand-700">
         {deal.price}
         </p>
       </div>
