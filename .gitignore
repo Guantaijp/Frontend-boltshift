@@ -5,7 +5,6 @@ temp_interactive_push.bat
 node_modules/
 
 # Local env files (machine-specific: tunnels, keys)
-.env.local
 .env.*.local
 
 # SSH keys (never commit; these were removed from tracking)
@@ -16,3 +15,4 @@ node_modules/
 
 # TypeScript build info
 *.tsbuildinfo
+config.bat
